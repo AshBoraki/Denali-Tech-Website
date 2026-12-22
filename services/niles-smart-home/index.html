@@ -202,6 +202,7 @@
             --accent-primary: #f97316;
             --accent-hover: #fdba74;
             --accent-interactive: #fb923c;
+            --link-color: #fdba74;
             --border-color: rgba(255, 255, 255, 0.12);
             --font-main: 'Inter', system-ui, sans-serif;
             --font-heading: 'Poppins', system-ui, sans-serif;
@@ -213,10 +214,13 @@
             --bg-color: #f9fafb;
             --text-primary: #0f172a;
             --text-secondary: #475569;
+            --link-color: #9a3412;
             --border-color: rgba(0, 0, 0, 0.12);
         }
 
-        html { scroll-behavior: smooth; }
+        @media (prefers-reduced-motion: no-preference) {
+            html { scroll-behavior: smooth; }
+        }
         body {
             margin: 0;
             padding: 0;
@@ -332,6 +336,8 @@
             background: var(--bg-color);
         }
 
+        .content-section .container { max-width: 52rem; }
+
         .content-section h2 {
             font-family: var(--font-heading);
             font-size: clamp(1.75rem, 4vw, 2.5rem);
@@ -392,21 +398,32 @@
             margin-bottom: 2rem;
         }
 
-        .cta-box .phone-link {
-            color: var(--accent-primary);
-            text-decoration: none;
+        .content-section a:not(.btn-primary) {
+            color: var(--link-color);
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
             font-weight: 600;
-            transition: color var(--transition);
         }
 
-        .cta-box .phone-link:hover {
-            color: var(--accent-hover);
+        .content-section a:not(.btn-primary):hover {
+            color: var(--text-primary);
+        }
+
+        main a:focus-visible {
+            outline: 3px solid var(--text-primary);
+            outline-offset: 4px;
+        }
+
+        .phone-link, .related-services a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
         }
 
         /* Buttons */
         .btn-primary {
             background: linear-gradient(135deg, var(--accent-primary), var(--accent-interactive));
-            color: white;
+            color: #0f172a;
             padding: clamp(1rem, 2vw, 1.2rem) clamp(1.75rem, 4vw, 2.5rem);
             border: none;
             border-radius: 12px;
@@ -428,6 +445,10 @@
 
         .btn-primary:active {
             transform: translateY(-1px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .btn-primary:is(:hover, :active) { transform: none; transition: none; }
         }
 
         /* Footer */
@@ -462,7 +483,7 @@
             border-top: 1px solid var(--border-color);
         }
 
-        .related-services h3 {
+        .related-services h2 {
             font-family: var(--font-heading);
             font-size: clamp(1.25rem, 2.5vw, 1.5rem);
             margin-bottom: 1rem;
@@ -470,19 +491,10 @@
         }
 
         .related-services p {
-            font-size: clamp(0.95rem, 1.5vw, 1rem);
-        }
-
-        .related-services a {
-            color: var(--accent-primary);
-            text-decoration: none;
-            transition: color var(--transition);
-            margin: 0 0.25rem;
-        }
-
-        .related-services a:hover {
-            color: var(--accent-hover);
-            text-decoration: underline;
+            font-size: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.5rem;
         }
 
         /* Mobile Responsive */
@@ -510,7 +522,6 @@
             }
 
             .hero-section p {
-                font-size: 0.95rem;
                 line-height: 1.5;
                 margin-bottom: 1.5rem;
             }
@@ -526,7 +537,6 @@
             }
 
             .content-section p {
-                font-size: 0.9rem;
                 line-height: 1.6;
                 margin-bottom: 1rem;
             }
@@ -535,7 +545,6 @@
                 margin-left: 1rem;
                 padding-left: 0.75rem;
                 margin-bottom: 1.5rem;
-                font-size: 0.9rem;
                 line-height: 1.6;
             }
 
@@ -554,7 +563,6 @@
             }
 
             .cta-box p {
-                font-size: 0.9rem;
                 margin-bottom: 1rem;
             }
 
@@ -563,7 +571,6 @@
                 max-width: 100%;
                 min-width: auto;
                 padding: 0.875rem 1.5rem;
-                font-size: 0.95rem;
                 margin-top: 0.5rem;
             }
 
@@ -581,20 +588,14 @@
                 padding-top: 1.5rem;
             }
 
-            .related-services h3 {
+            .related-services h2 {
                 font-size: 1.1rem;
                 margin-bottom: 0.75rem;
             }
 
             .related-services p {
-                font-size: 0.85rem;
-                display: flex;
                 flex-direction: column;
-                gap: 0.5rem;
-            }
-
-            .related-services a {
-                margin: 0;
+                align-items: flex-start;
             }
         }
 
@@ -609,7 +610,6 @@
             }
 
             .hero-section p {
-                font-size: 0.875rem;
                 margin-bottom: 1.25rem;
             }
 
@@ -624,12 +624,10 @@
             }
 
             .content-section p {
-                font-size: 0.875rem;
                 margin-bottom: 0.875rem;
             }
 
             .content-section ul {
-                font-size: 0.875rem;
                 margin-bottom: 1.25rem;
             }
 
@@ -639,10 +637,6 @@
 
             .cta-box h2 {
                 font-size: 1.15rem;
-            }
-
-            .cta-box p {
-                font-size: 0.875rem;
             }
         }
     </style>
@@ -670,57 +664,44 @@
     <section class="hero-section">
         <div class="container">
             <h1>Smart Home Automation in Niles, IL</h1>
-            <p>Practical smart home, WiFi, AV, lighting, shade, and camera upgrades for Niles homes—with a clear plan before equipment is replaced or walls are opened.</p>
-            <a href="/contact/" class="btn-primary">Send Project Details</a>
+            <p>If a new TV left you juggling remotes or the WiFi barely reaches your home office, we can check what changed and which parts of your system are worth keeping.</p>
+            <a href="/contact/?source=niles-smart-home&amp;service=Existing%20System%20Help%20%2F%20Not%20Sure#booking" class="btn-primary">Get Help With My System</a>
         </div>
     </section>
 
     <!-- Main Content -->
     <section class="content-section">
         <div class="container">
-            <h2>Start with what is not working</h2>
-            <p>A Niles project may begin with weak WiFi in an addition, too many remotes in the family room, aging cameras, or lighting that is difficult to control. We first identify the real problem, inspect useful existing wiring and equipment, and then separate what can stay from what should change.</p>
+            <h2>What still works after the TV upgrade?</h2>
+            <p>Say your new TV turns on, but the family room remote no longer changes the volume. Before you replace the remote, try the TV’s own remote and note where the sound comes from: the TV, a soundbar or speakers connected to a receiver.</p>
+            <p>If the soundbar’s remote still adjusts the volume, tell us that too. It gives us a place to start: checking which device your Control4 or URC remote is trying to control.</p>
 
-            <p>Denali Tech designs and programs Control4 and URC systems, professional networks, AV, lighting, shades, audio, and cameras. The goal is a system your household can use every day and that a technician can service later.</p>
-
-            <h2>A sensible retrofit plan for a Niles home</h2>
+            <h2>What to check before a service visit</h2>
             <ul>
-                <li><strong>Reuse before replacing:</strong> Test cabling, speakers, displays, and control equipment that may still have value.</li>
-                <li><strong>Fix the network first:</strong> Map wired connections and access-point locations before adding more wireless devices.</li>
-                <li><strong>Keep controls familiar:</strong> Give the family room one dependable remote and simple everyday scenes.</li>
-                <li><strong>Plan clean equipment access:</strong> Keep power, network, and AV hardware organized and reachable for service.</li>
-                <li><strong>Document the finished system:</strong> Label important connections and explain how the household gets help.</li>
+                <li><strong>One room or several?</strong> If the same activity works in another room, note which room and remote you used.</li>
+                <li><strong>What changed?</strong> Mention a new TV, a different cable box or a recent internet provider switch.</li>
+                <li><strong>What should stay?</strong> Tell us if you like your speakers, button layout or lighting scenes. We can check what fits the new setup.</li>
             </ul>
+            <p>Leave the wiring in place. Our <a href="/blogs/control4-safe-troubleshooting-checklist/">Control4 checklist</a> covers what you can check without resetting equipment.</p>
 
-            <h2>What we can plan and install</h2>
-            <p>Projects can stay focused on one room or connect several systems across the home:</p>
-            <ul>
-                <li>Control4 and URC control for televisions, audio, lighting, shades, and scenes</li>
-                <li>Wired network, WiFi access points, remote monitoring, and managed power</li>
-                <li>Family-room AV, home theater, whole-home audio, and outdoor audio</li>
-                <li>Lighting control and motorized shades planned around daily routines</li>
-                <li>Security cameras, video doorbells, and useful mobile views</li>
-                <li>Takeover and troubleshooting of an existing home-technology system</li>
-            </ul>
-
-            <h2>Serving Niles & Nearby Communities</h2>
-            <p>We proudly serve Niles and surrounding areas including Park Ridge, Skokie, Morton Grove.</p>
+            <h2>Making the rest of the house work together</h2>
+            <p>From our base in Mount Prospect, we serve Niles, Park Ridge, Skokie and Morton Grove. We can also check WiFi coverage, plan cameras and update lighting, shades and audio. If you inherited several systems, use the <a href="/planning/existing-system/">existing system planner</a> to prepare a short service brief.</p>
 
             <div class="cta-box">
-                <h2>Tell us what you want the home to do better</h2>
-                <p>Describe the rooms involved and the problem you want solved. We can ask for photos when we follow up. We will help define the next useful step before proposing equipment.</p>
-                <a href="/contact/" class="btn-primary">Send Project Details</a>
+                <h2>Which room needs attention?</h2>
+                <p>A short note is enough. For example: “We replaced the family room TV. The remote still changes channels, but volume only works on the soundbar remote.”</p>
+                <a href="/contact/?source=niles-smart-home&amp;service=Existing%20System%20Help%20%2F%20Not%20Sure#booking" class="btn-primary">Request Service</a>
                 <p style="margin-top: 1.5rem; font-size: 0.95rem; color: var(--text-secondary);">Or call <a href="tel:+13124397500" class="phone-link">(312) 439-7500</a>.</p>
             </div>
 
             <div class="related-services">
-                <h3>Related Services & Proof</h3>
+                <h2>Services and projects</h2>
                 <p>
-                    <a href="/smart-home-control/">Smart Home Control</a> |
-                    <a href="/control4-installer-chicago/">Control4 Installer</a> |
-                    <a href="/urc-programming-chicago/">URC Programming</a> |
-                    <a href="/residential-wifi-network/">WiFi & Networking</a> |
-                    <a href="/projects/">Projects</a> |
+                    <a href="/smart-home-control/">Smart Home Control</a>
+                    <a href="/control4-installer-chicago/">Control4 Installer</a>
+                    <a href="/urc-programming-chicago/">URC Programming</a>
+                    <a href="/residential-wifi-network/">WiFi &amp; Networking</a>
+                    <a href="/projects/">Projects</a>
                     <a href="/services/">Services</a>
                 </p>
             </div>

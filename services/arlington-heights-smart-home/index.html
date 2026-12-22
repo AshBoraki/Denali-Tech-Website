@@ -202,6 +202,7 @@
             --accent-primary: #f97316;
             --accent-hover: #fdba74;
             --accent-interactive: #fb923c;
+            --link-color: #fdba74;
             --border-color: rgba(255, 255, 255, 0.12);
             --font-main: 'Inter', system-ui, sans-serif;
             --font-heading: 'Poppins', system-ui, sans-serif;
@@ -213,10 +214,13 @@
             --bg-color: #f9fafb;
             --text-primary: #0f172a;
             --text-secondary: #475569;
+            --link-color: #9a3412;
             --border-color: rgba(0, 0, 0, 0.12);
         }
 
-        html { scroll-behavior: smooth; }
+        @media (prefers-reduced-motion: no-preference) {
+            html { scroll-behavior: smooth; }
+        }
         body {
             margin: 0;
             padding: 0;
@@ -332,6 +336,8 @@
             background: var(--bg-color);
         }
 
+        .content-section .container { max-width: 52rem; }
+
         .content-section h2 {
             font-family: var(--font-heading);
             font-size: clamp(1.75rem, 4vw, 2.5rem);
@@ -392,21 +398,32 @@
             margin-bottom: 2rem;
         }
 
-        .cta-box .phone-link {
-            color: var(--accent-primary);
-            text-decoration: none;
+        .content-section a:not(.btn-primary) {
+            color: var(--link-color);
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
             font-weight: 600;
-            transition: color var(--transition);
         }
 
-        .cta-box .phone-link:hover {
-            color: var(--accent-hover);
+        .content-section a:not(.btn-primary):hover {
+            color: var(--text-primary);
+        }
+
+        main a:focus-visible {
+            outline: 3px solid var(--text-primary);
+            outline-offset: 4px;
+        }
+
+        .phone-link, .related-services a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
         }
 
         /* Buttons */
         .btn-primary {
             background: linear-gradient(135deg, var(--accent-primary), var(--accent-interactive));
-            color: white;
+            color: #0f172a;
             padding: clamp(1rem, 2vw, 1.2rem) clamp(1.75rem, 4vw, 2.5rem);
             border: none;
             border-radius: 12px;
@@ -428,6 +445,10 @@
 
         .btn-primary:active {
             transform: translateY(-1px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .btn-primary:is(:hover, :active) { transform: none; transition: none; }
         }
 
         /* Footer */
@@ -462,7 +483,7 @@
             border-top: 1px solid var(--border-color);
         }
 
-        .related-services h3 {
+        .related-services h2 {
             font-family: var(--font-heading);
             font-size: clamp(1.25rem, 2.5vw, 1.5rem);
             margin-bottom: 1rem;
@@ -470,19 +491,10 @@
         }
 
         .related-services p {
-            font-size: clamp(0.95rem, 1.5vw, 1rem);
-        }
-
-        .related-services a {
-            color: var(--accent-primary);
-            text-decoration: none;
-            transition: color var(--transition);
-            margin: 0 0.25rem;
-        }
-
-        .related-services a:hover {
-            color: var(--accent-hover);
-            text-decoration: underline;
+            font-size: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.5rem;
         }
 
         /* Mobile Responsive */
@@ -510,7 +522,6 @@
             }
 
             .hero-section p {
-                font-size: 0.95rem;
                 line-height: 1.5;
                 margin-bottom: 1.5rem;
             }
@@ -526,7 +537,6 @@
             }
 
             .content-section p {
-                font-size: 0.9rem;
                 line-height: 1.6;
                 margin-bottom: 1rem;
             }
@@ -535,7 +545,6 @@
                 margin-left: 1rem;
                 padding-left: 0.75rem;
                 margin-bottom: 1.5rem;
-                font-size: 0.9rem;
                 line-height: 1.6;
             }
 
@@ -554,7 +563,6 @@
             }
 
             .cta-box p {
-                font-size: 0.9rem;
                 margin-bottom: 1rem;
             }
 
@@ -563,7 +571,6 @@
                 max-width: 100%;
                 min-width: auto;
                 padding: 0.875rem 1.5rem;
-                font-size: 0.95rem;
                 margin-top: 0.5rem;
             }
 
@@ -581,20 +588,14 @@
                 padding-top: 1.5rem;
             }
 
-            .related-services h3 {
+            .related-services h2 {
                 font-size: 1.1rem;
                 margin-bottom: 0.75rem;
             }
 
             .related-services p {
-                font-size: 0.85rem;
-                display: flex;
                 flex-direction: column;
-                gap: 0.5rem;
-            }
-
-            .related-services a {
-                margin: 0;
+                align-items: flex-start;
             }
         }
 
@@ -609,7 +610,6 @@
             }
 
             .hero-section p {
-                font-size: 0.875rem;
                 margin-bottom: 1.25rem;
             }
 
@@ -624,12 +624,10 @@
             }
 
             .content-section p {
-                font-size: 0.875rem;
                 margin-bottom: 0.875rem;
             }
 
             .content-section ul {
-                font-size: 0.875rem;
                 margin-bottom: 1.25rem;
             }
 
@@ -639,10 +637,6 @@
 
             .cta-box h2 {
                 font-size: 1.15rem;
-            }
-
-            .cta-box p {
-                font-size: 0.875rem;
             }
         }
     </style>
@@ -670,57 +664,44 @@
     <section class="hero-section">
         <div class="container">
             <h1>Smart Lighting &amp; Home Automation in Arlington Heights</h1>
-            <p>Plan lighting, shades, Control4, WiFi, theater, audio, and security as one usable home—or get help with an existing system that no longer works the way it should.</p>
-            <a href="/contact/?service=Lutron%20Lighting%20%2F%20Shades#booking" class="btn-primary">Request a Lighting &amp; Control Plan</a>
+            <p>We help Arlington Heights homeowners plan lighting and motorized shades for a remodel or a finished room. Start with one routine you’d like to simplify.</p>
+            <a href="/contact/?source=arlington-heights-smart-home&amp;service=Lutron%20Lighting%20%2F%20Shades#booking" class="btn-primary">Plan My Lighting &amp; Shades</a>
         </div>
     </section>
 
     <!-- Main Content -->
     <section class="content-section">
         <div class="container">
-            <h2>Start with the room and the way you want it to feel.</h2>
-            <p>Lighting control works best when keypad locations, loads, scenes, shades, and low-voltage wiring are planned before walls close. In a finished home, we can review the existing wiring and controls before recommending a practical upgrade path.</p>
+            <h2>Would a dimmer or a keypad work better?</h2>
+            <p>If you mostly adjust the brightness over the dining table, a single dimmer may be enough. If you walk to three switches and close the shades every evening, a keypad with a “Dinner” button may be more useful.</p>
+            <p>Try the routine tonight. Note which lights you dim, which ones you leave on and how far you lower the shades. Then <a href="/blogs/smart-lighting-keypad-style-comparison/">compare keypad layouts</a> to see which buttons you would actually use.</p>
 
-            <p>Denali Tech is based in Mount Prospect and serves Arlington Heights with authorized Control4 and URC dealer support, professional lighting-control planning, installation, programming, and follow-up service.</p>
-
-            <h2>What we can plan or improve</h2>
+            <h2>What to decide before ordering</h2>
             <ul>
-                <li><strong>Lighting scenes:</strong> Keypads and schedules organized around arrivals, entertaining, evenings, and bedtime</li>
-                <li><strong>Motorized shades:</strong> Power, pockets, fabrics, controls, and room-by-room operation planned together</li>
-                <li><strong>Control4 and URC:</strong> New systems, existing-system takeovers, programming changes, and remotes</li>
-                <li><strong>Media rooms:</strong> TV or projection, speakers, sources, control, and clean equipment placement</li>
-                <li><strong>Network foundation:</strong> WiFi coverage, wiring, rack, power, and remote-support readiness</li>
+                <li><strong>During a remodel:</strong> Mark the entrances you use most. Before trim and cabinetry go in, we can review keypad positions, shade clearance and power with your builder and electrician.</li>
+                <li><strong>In a finished room:</strong> Show us the controls you use now. We’ll check the existing wiring, light fixtures and window openings before recommending changes.</li>
+                <li><strong>At the window:</strong> Check the view from your seat in afternoon sun and again after dark. Glare and nighttime privacy may call for different fabrics.</li>
             </ul>
 
-            <h2>Home technology services in Arlington Heights</h2>
-            <p>We can help with a focused room upgrade, a remodel, or a complete-home plan:</p>
-            <ul>
-                <li>Lighting control, keypads, scenes, and motorized shades</li>
-                <li>Control4 and URC design, programming, takeovers, and support</li>
-                <li>Home theater, media rooms, whole-home audio, and outdoor audio</li>
-                <li>Whole-home WiFi, wired networking, racks, and power management</li>
-                <li>Cameras, video doorbells, and intercom planning</li>
-            </ul>
-
-            <h2>Based next door in Mount Prospect</h2>
-            <p>Arlington Heights is part of Denali Tech's core northwest-suburban service area. Send the project stage, the rooms involved, and any photos or plans so we can recommend the right first conversation.</p>
+            <h2>Local help from Mount Prospect</h2>
+            <p>Denali Tech is an authorized Control4 and URC dealer serving Arlington Heights. We can plan Lutron lighting and shades, update your existing controls or include WiFi, home theater, audio and cameras in a larger project.</p>
 
             <div class="cta-box">
-                <h2>Planning lighting or home automation in Arlington Heights?</h2>
-                <p>Send the room, remodel stage, existing controls, and the result you want. Photos or floor plans help us prepare a useful next step.</p>
-                <a href="/contact/?service=Lutron%20Lighting%20%2F%20Shades#booking" class="btn-primary">Send Project Details</a>
+                <h2>What would you like one button to do?</h2>
+                <p>Tell us the room, the routine and whether the walls are open or finished. We can ask for photos or plans when we follow up.</p>
+                <a href="/contact/?source=arlington-heights-smart-home&amp;service=Lutron%20Lighting%20%2F%20Shades#booking" class="btn-primary">Request a Lighting Plan</a>
                 <p style="margin-top: 1.5rem; font-size: 0.95rem; color: var(--text-secondary);">Or call <a href="tel:+13124397500" class="phone-link">(312) 439-7500</a>.</p>
             </div>
 
             <div class="related-services">
-                <h3>Related Services & Proof</h3>
+                <h2>Services and projects</h2>
                 <p>
-                    <a href="/smart-home-control/">Smart Home Control</a> |
-                    <a href="/control4-installer-chicago/">Control4 Installer</a> |
-                    <a href="/urc-programming-chicago/">URC Programming</a> |
-                    <a href="/residential-wifi-network/">WiFi & Networking</a> |
-                    <a href="/blogs/smart-home-automation-arlington-heights-guide/">Arlington Heights Planning Guide</a> |
-                    <a href="/projects/">Projects</a> |
+                    <a href="/smart-home-control/">Smart Home Control</a>
+                    <a href="/control4-installer-chicago/">Control4 Installer</a>
+                    <a href="/urc-programming-chicago/">URC Programming</a>
+                    <a href="/residential-wifi-network/">WiFi &amp; Networking</a>
+                    <a href="/blogs/smart-home-automation-arlington-heights-guide/">Arlington Heights Planning Guide</a>
+                    <a href="/projects/">Projects</a>
                     <a href="/services/">Services</a>
                 </p>
             </div>

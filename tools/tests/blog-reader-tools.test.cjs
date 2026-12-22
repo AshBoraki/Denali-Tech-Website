@@ -6,6 +6,50 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.resolve(__dirname, '../../assets/js/blog-reader-tools.js'), 'utf8');
 
+test('wide comparisons get a named tab stop and cue only while they scroll', () => {
+  for (const isTable of [true, false]) {
+    let resize, cue;
+    const attributes = new Map();
+    const wrapper = {
+      scrollWidth: 620, clientWidth: 340, tagName: 'DIV',
+      closest: () => ({querySelector: () => ({textContent: 'Room sizes'})}),
+      hasAttribute: name => attributes.has(name),
+      getAttribute: name => name === 'data-reader-comparison' && !isTable ? 'Cabinets' : null,
+      setAttribute: (name, value) => attributes.set(name, value),
+      removeAttribute: name => attributes.delete(name),
+      set tabIndex(value) { attributes.set('tabindex', value); },
+      classList: {toggle: (name, visible) => assert.equal(visible, wrapper.scrollWidth > wrapper.clientWidth)},
+      before(node) { cue = node; }
+    };
+    const item = isTable ? { tagName: 'TABLE', parentElement: wrapper } : wrapper;
+    const main = {querySelectorAll: s => s === 'h2' ? [] : [item]};
+    const document = {
+      readyState: 'complete',
+      getElementById() {},
+      createElement: () => ({setAttribute() {}}),
+      querySelector: s => s === 'main' ? main : null,
+      head: {appendChild() {}}
+    };
+    const window = {
+      location: new URL('https://denalitechs.com/blogs/example/'),
+      getComputedStyle: () => ({overflowX: 'auto'}),
+      ResizeObserver: class { constructor(cb) { resize = cb; } observe() {} }
+    };
+    vm.runInNewContext(source, {document, window});
+    assert.equal(attributes.get('tabindex'), 0);
+    assert.equal(attributes.get('role'), 'region');
+    assert.match(attributes.get('aria-label'), isTable ? /Room sizes/ : /Cabinets/);
+    assert.equal(cue.hidden, false);
+    wrapper.clientWidth = 640;
+    resize();
+    assert.equal(cue.hidden, true);
+    assert.equal(attributes.size, 0);
+    wrapper.clientWidth = 375;
+    resize();
+    assert.equal(attributes.get('tabindex'), 0);
+  }
+});
+
 function buildGuide(href, readyState = 'complete') {
   const location = new URL(href);
   const base = new URL('/', location).href;
@@ -33,7 +77,11 @@ function buildGuide(href, readyState = 'complete') {
   });
   headings[1].id = 'support & service';
   const main = {
-    querySelectorAll(selector) { assert.equal(selector, 'h2'); return headings; },
+    querySelectorAll(selector) {
+      if (selector.includes(' > table')) return [];
+      assert.equal(selector, 'h2');
+      return headings;
+    },
     insertBefore(guide, heading) {
       assert.equal(heading, headings[0]);
       this.guide = guide;

@@ -123,6 +123,8 @@
             --text-primary: #f8fafc;
             --text-secondary: #cbd5e1;
             --accent-primary: #f97316;
+            --accent-text: var(--accent-primary);
+            --positive-text: #22c55e;
             --accent-hover: #fdba74;
             --border-color: rgba(255, 255, 255, 0.12);
             --shadow-glow: 0 4px 15px rgba(249, 115, 22, 0.4);
@@ -134,6 +136,8 @@
         :root[data-theme='light'],
         body.light-theme {
             --bg-color: #f9fafb;
+            --accent-text: #9a3412;
+            --positive-text: #166534;
             --text-primary: #0f172a;
             --text-secondary: #475569;
             --border-color: rgba(0, 0, 0, 0.12);
@@ -167,7 +171,7 @@
         }
         
         .blog-breadcrumb a {
-            color: var(--accent-primary);
+            color: var(--accent-text);
             text-decoration: underline; text-underline-offset: .2em;
         }
         
@@ -208,7 +212,7 @@
             background: rgba(249, 115, 22, 0.15);
             border: 1px solid rgba(249, 115, 22, 0.3);
             border-radius: 6px;
-            color: var(--accent-primary);
+            color: var(--accent-text);
             font-size: 0.85rem;
             font-weight: 600;
         }
@@ -236,14 +240,14 @@
             text-decoration: none;
             font-weight: 600;
             font-size: 0.9rem;
-            transition: all var(--transition);
+            transition: transform var(--transition);
             cursor: pointer;
         }
         
         .share-btn:hover {
             background: var(--accent-primary);
             border-color: var(--accent-primary);
-            color: white;
+            color: #111827;
             transform: translateY(-2px);
         }
         
@@ -337,7 +341,7 @@
         .related-post-category {
             display: inline-block;
             background: var(--accent-primary);
-            color: white;
+            color: #111827;
             padding: 0.25rem 0.6rem;
             border-radius: 4px;
             font-size: 0.75rem;
@@ -437,7 +441,7 @@
         }
         
         .pros-box h3 {
-            color: #22c55e;
+            color: var(--positive-text);
             margin-top: 0;
         }
         
@@ -455,7 +459,7 @@
         }
         
         .feature-box h3 {
-            color: var(--accent-primary);
+            color: var(--accent-text);
             margin-top: 0;
         }
         
@@ -483,7 +487,7 @@
         .cta-box h3 {
             font-family: var(--font-heading);
             font-size: 1.75rem;
-            color: var(--accent-primary);
+            color: var(--accent-text);
             margin-top: 0;
             margin-bottom: 1rem;
         }
@@ -634,7 +638,7 @@
                 <a href="/">Home</a> / <a href="/blogs/">Blog</a> / Control4 NEEO Remote Review
             </div>
             <h1 class="blog-title">Legacy Control4 NEEO Review &amp; Halo Upgrade Guide</h1>
-            <p style="font-size: 1.2rem; color: var(--accent-primary); font-weight: 600; margin-top: 1rem;">Model: Control4 NEEO</p>
+            <p style="font-size: 1.2rem; color: var(--accent-text); font-weight: 600; margin-top: 1rem;">Model: Control4 NEEO</p>
             <div class="blog-meta">
                 <span>📅 Published: <time datetime="2024-01-30">January 30, 2024</time></span>
                 <span>👤 By: <a href="/about/">Denali Tech Team</a></span>
@@ -679,9 +683,9 @@
             <h2 style="margin-top:0;">See the NEEO design clearly</h2>
             <p>NEEO was built around a slim touchscreen body with only the most-used physical controls. These official views show its proportions and black and silver finishes without cropping the remote.</p>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1rem;">
-                <figure style="margin:0;border:1px solid var(--border-color);border-radius:14px;overflow:hidden;background:#061628;"><img src="/Video/Blogs%20imge/Control4%20Remote%20Reviews/control4-neeo-demi-transparent.webp" alt="Angled view of the black Control4 NEEO remote" loading="lazy" style="display:block;width:100%;aspect-ratio:4/3;object-fit:contain;padding:1.25rem;" width="900" height="2214"><figcaption style="padding:.8rem 1rem;color:var(--text-secondary);">The thin aluminum body makes NEEO feel very different from a button-heavy remote.</figcaption></figure>
-                <figure style="margin:0;border:1px solid var(--border-color);border-radius:14px;overflow:hidden;background:#061628;"><img src="/Video/Blogs%20imge/Control4%20Remote%20Reviews/control4-neeo-black-silver-transparent.webp" alt="Black and silver Control4 NEEO remotes shown side by side" loading="lazy" style="display:block;width:100%;aspect-ratio:4/3;object-fit:contain;padding:1.25rem;" width="1600" height="1066"><figcaption style="padding:.8rem 1rem;color:var(--text-secondary);">Official black and silver finishes, shown side by side.</figcaption></figure>
-                <figure style="margin:0;border:1px solid var(--border-color);border-radius:14px;overflow:hidden;background:#061628;"><img src="/Video/Blogs%20imge/Control4%20Remote%20Comparison/control4-neeo-blue.webp" alt="Silver Control4 NEEO remote resting on its charging dock" loading="lazy" style="display:block;width:100%;aspect-ratio:4/3;object-fit:contain;padding:1.25rem;" width="1024" height="1024"><figcaption style="padding:.8rem 1rem;color:var(--text-secondary);">The charging dock is an important part of daily NEEO use.</figcaption></figure>
+                <figure style="margin:0;border:1px solid var(--border-color);border-radius:14px;overflow:hidden;background:#061628;"><img src="/Video/Blogs%20imge/Control4%20Remote%20Reviews/control4-neeo-demi-transparent.webp" alt="Angled view of the black Control4 NEEO remote" loading="lazy" style="display:block;width:100%;aspect-ratio:4/3;object-fit:contain;padding:1.25rem;" width="900" height="2214"><figcaption style="padding:.8rem 1rem;color:#cbd5e1;">The thin aluminum body makes NEEO feel very different from a button-heavy remote.</figcaption></figure>
+                <figure style="margin:0;border:1px solid var(--border-color);border-radius:14px;overflow:hidden;background:#061628;"><img src="/Video/Blogs%20imge/Control4%20Remote%20Reviews/control4-neeo-black-silver-transparent.webp" alt="Black and silver Control4 NEEO remotes shown side by side" loading="lazy" style="display:block;width:100%;aspect-ratio:4/3;object-fit:contain;padding:1.25rem;" width="1600" height="1066"><figcaption style="padding:.8rem 1rem;color:#cbd5e1;">Official black and silver finishes, shown side by side.</figcaption></figure>
+                <figure style="margin:0;border:1px solid var(--border-color);border-radius:14px;overflow:hidden;background:#061628;"><img src="/Video/Blogs%20imge/Control4%20Remote%20Comparison/control4-neeo-blue.webp" alt="Silver Control4 NEEO remote resting on its charging dock" loading="lazy" style="display:block;width:100%;aspect-ratio:4/3;object-fit:contain;padding:1.25rem;" width="1024" height="1024"><figcaption style="padding:.8rem 1rem;color:#cbd5e1;">The charging dock is an important part of daily NEEO use.</figcaption></figure>
             </div>
         </section>
 

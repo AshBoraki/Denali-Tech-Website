@@ -202,6 +202,7 @@
             --accent-primary: #f97316;
             --accent-hover: #fdba74;
             --accent-interactive: #fb923c;
+            --link-color: #fdba74;
             --border-color: rgba(255, 255, 255, 0.12);
             --font-main: 'Inter', system-ui, sans-serif;
             --font-heading: 'Poppins', system-ui, sans-serif;
@@ -213,6 +214,7 @@
             --bg-color: #f9fafb;
             --text-primary: #0f172a;
             --text-secondary: #475569;
+            --link-color: #9a3412;
             --border-color: rgba(0, 0, 0, 0.12);
         }
 
@@ -392,21 +394,30 @@
             margin-bottom: 2rem;
         }
 
-        .cta-box .phone-link {
-            color: var(--accent-primary);
-            text-decoration: none;
+        .cta-box .phone-link, .related-services a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            color: var(--link-color);
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
             font-weight: 600;
             transition: color var(--transition);
         }
 
-        .cta-box .phone-link:hover {
-            color: var(--accent-hover);
+        .cta-box .phone-link:hover, .related-services a:hover {
+            color: var(--text-primary);
+        }
+
+        main :is(a, button):focus-visible {
+            outline: 3px solid var(--text-primary);
+            outline-offset: 4px;
         }
 
         /* Buttons */
         .btn-primary {
             background: linear-gradient(135deg, var(--accent-primary), var(--accent-interactive));
-            color: white;
+            color: #0f172a;
             padding: clamp(1rem, 2vw, 1.2rem) clamp(1.75rem, 4vw, 2.5rem);
             border: none;
             border-radius: 12px;
@@ -470,19 +481,10 @@
         }
 
         .related-services p {
-            font-size: clamp(0.95rem, 1.5vw, 1rem);
-        }
-
-        .related-services a {
-            color: var(--accent-primary);
-            text-decoration: none;
-            transition: color var(--transition);
-            margin: 0 0.25rem;
-        }
-
-        .related-services a:hover {
-            color: var(--accent-hover);
-            text-decoration: underline;
+            font-size: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.5rem;
         }
 
         /* Mobile Responsive */
@@ -587,14 +589,8 @@
             }
 
             .related-services p {
-                font-size: 0.85rem;
-                display: flex;
                 flex-direction: column;
-                gap: 0.5rem;
-            }
-
-            .related-services a {
-                margin: 0;
+                align-items: flex-start;
             }
         }
 
@@ -715,11 +711,11 @@
             <div class="related-services">
                 <h3>Related Services & Proof</h3>
                 <p>
-                    <a href="/smart-home-control/">Smart Home Control</a> |
-                    <a href="/control4-installer-chicago/">Control4 Installer</a> |
-                    <a href="/urc-programming-chicago/">URC Programming</a> |
-                    <a href="/residential-wifi-network/">WiFi & Networking</a> |
-                    <a href="/projects/">Projects</a> |
+                    <a href="/smart-home-control/">Smart Home Control</a>
+                    <a href="/control4-installer-chicago/">Control4 Installer</a>
+                    <a href="/urc-programming-chicago/">URC Programming</a>
+                    <a href="/residential-wifi-network/">WiFi & Networking</a>
+                    <a href="/projects/">Projects</a>
                     <a href="/services/">Services</a>
                 </p>
             </div>

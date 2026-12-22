@@ -6,6 +6,8 @@
     <script src="/assets/js/planning-session.js?v=20260917" defer></script>
     <script src="/assets/js/planning-contact.js?v=20261119-contact" defer></script>
     <meta charset="UTF-8">
+    <!-- Match the shared navigation opt-in before the browser paints a form deep link. -->
+    <style>@view-transition { navigation: auto; }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script src="/assets/js/theme.js?v=20260602" defer></script>
     <!-- Google Tag Manager - Optimized for Performance (Deferred Loading) -->
@@ -3345,6 +3347,19 @@
             // Pre-fill service type from URL parameter
             const urlParams = new URLSearchParams(window.location.search);
             const serviceParam = urlParams.get('service');
+            // Keep existing guide links intact. Never replace a planner choice or an explicit service.
+            const control4Guides = [
+                'control4-smart-thermostat-guide',
+                'control4-smart-lock-access-control-guide',
+                'control4-connect-subscription-guide',
+                'control4-halo-remote-review',
+                'control4-t5-vs-t4-touchscreen-size-guide'
+            ];
+            if (!urlParams.has('service') && !urlParams.has('planner') &&
+                urlParams.get('source') === 'blog-guide' && control4Guides.includes(urlParams.get('guide'))) {
+                const select = document.getElementById('booking-service');
+                if (select && !select.value) select.value = 'Control4 / Smart Home';
+            }
             if (serviceParam) {
                 const serviceSelect = document.getElementById('booking-service');
                 if (serviceSelect) {

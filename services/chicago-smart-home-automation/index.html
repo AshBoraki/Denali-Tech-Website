@@ -205,6 +205,7 @@
             --accent-primary: #f97316;
             --accent-hover: #fdba74;
             --accent-interactive: #fb923c;
+            --link-color: #fdba74;
             --border-color: rgba(255, 255, 255, 0.12);
             --font-main: 'Inter', system-ui, sans-serif;
             --font-heading: 'Poppins', system-ui, sans-serif;
@@ -218,6 +219,7 @@
             --bg-color: #f9fafb;
             --text-primary: #0f172a;
             --text-secondary: #475569;
+            --link-color: #9a3412;
             --border-color: rgba(0, 0, 0, 0.12);
         }
 
@@ -386,6 +388,7 @@
 
         .neighborhood-item {
             padding: 1rem;
+            overflow-wrap: anywhere;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border-color);
             border-radius: 8px;
@@ -422,21 +425,30 @@
             margin-bottom: 2rem;
         }
 
-        .cta-box .phone-link {
-            color: var(--accent-primary);
-            text-decoration: none;
+        .cta-box .phone-link, .related-services a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            color: var(--link-color);
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
             font-weight: 600;
             transition: color var(--transition);
         }
 
-        .cta-box .phone-link:hover {
-            color: var(--accent-hover);
+        .cta-box .phone-link:hover, .related-services a:hover {
+            color: var(--text-primary);
+        }
+
+        main :is(a, button):focus-visible {
+            outline: 3px solid var(--text-primary);
+            outline-offset: 4px;
         }
 
         /* Buttons */
         .btn-primary {
             background: linear-gradient(135deg, var(--accent-primary), var(--accent-interactive));
-            color: white;
+            color: #0f172a;
             padding: clamp(1rem, 2vw, 1.2rem) clamp(1.75rem, 4vw, 2.5rem);
             border: none;
             border-radius: 12px;
@@ -500,19 +512,10 @@
         }
 
         .related-services p {
-            font-size: clamp(0.95rem, 1.5vw, 1rem);
-        }
-
-        .related-services a {
-            color: var(--accent-primary);
-            text-decoration: none;
-            transition: color var(--transition);
-            margin: 0 0.25rem;
-        }
-
-        .related-services a:hover {
-            color: var(--accent-hover);
-            text-decoration: underline;
+            font-size: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.5rem;
         }
 
         /* Collapsible Neighborhoods Section */
@@ -524,32 +527,17 @@
             position: relative;
         }
 
-        .neighborhoods-collapsed {
-            max-height: 200px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .neighborhoods-collapsed::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 60px;
-            background: linear-gradient(to bottom, transparent, var(--bg-color));
-            pointer-events: none;
-        }
-
         .neighborhoods-toggle-btn {
             display: none;
             width: 100%;
+            min-height: 44px;
             margin-top: 1rem;
             padding: 0.75rem;
             background: rgba(249, 115, 22, 0.1);
             border: 1px solid rgba(249, 115, 22, 0.3);
             border-radius: 8px;
-            color: var(--accent-primary);
+            color: var(--link-color);
+            font: inherit;
             font-weight: 600;
             cursor: pointer;
             transition: all var(--transition);
@@ -557,6 +545,11 @@
 
         .neighborhoods-toggle-btn:hover {
             background: rgba(249, 115, 22, 0.2);
+        }
+
+        @media (max-width: 768px) and (scripting: enabled) {
+            .neighborhoods-collapsed .neighborhood-item:nth-child(n+7) { display: none; }
+            .neighborhoods-toggle-btn { display: block; }
         }
 
         /* Mobile Responsive */
@@ -625,15 +618,6 @@
 
             .neighborhood-item {
                 padding: 0.5rem 0.25rem;
-                font-size: 0.8rem;
-            }
-
-            .neighborhoods-collapsed {
-                max-height: 150px;
-            }
-
-            .neighborhoods-toggle-btn {
-                display: block;
             }
 
             .cta-box {
@@ -680,14 +664,8 @@
             }
 
             .related-services p {
-                font-size: 0.85rem;
-                display: flex;
                 flex-direction: column;
-                gap: 0.5rem;
-            }
-
-            .related-services a {
-                margin: 0;
+                align-items: flex-start;
             }
         }
 
@@ -733,11 +711,6 @@
 
             .neighborhood-item {
                 padding: 0.4rem 0.2rem;
-                font-size: 0.75rem;
-            }
-
-            .neighborhoods-collapsed {
-                max-height: 120px;
             }
 
             .cta-box {
@@ -785,10 +758,10 @@
     <!-- Main Content -->
     <section class="content-section">
         <div class="container">
-            <h2>Why Chicago Homeowners Choose Denali Tech</h2>
-            <p>Chicago is home to some of the most beautiful and historic homes in the Midwest. Whether you live in a classic Lincoln Park brownstone, a modern Gold Coast high-rise, or a renovated Wicker Park home, we bring professional smart home automation solutions that enhance your lifestyle.</p>
+            <h2>Start with the room you use most</h2>
+            <p>In a Chicago condo, a good first question is where the TV equipment can go. If you want it in a closet, we’ll check the cable route and how the remote will reach it. Let us know if your building has work hours or access requirements.</p>
 
-            <p>As authorized Control4 and URC dealers, we provide complete smart home solutions - from product selection to professional installation and ongoing support. We handle everything.</p>
+            <p>In a house with finished walls, we check the wiring and controls you already own before suggesting new equipment. As an authorized Control4 and URC dealer, we can also update the programming when a room changes.</p>
 
             <h2>Chicago Neighborhoods We Serve</h2>
             <p>We proudly serve homeowners throughout Chicago, including:</p>
@@ -811,7 +784,8 @@
                     <div class="neighborhood-item">West Loop</div>
                     <div class="neighborhood-item">South Loop</div>
                 </div>
-                <button class="neighborhoods-toggle-btn" id="neighborhoodsToggle" onclick="document.getElementById('neighborhoodsGrid').classList.toggle('neighborhoods-collapsed'); this.textContent = document.getElementById('neighborhoodsGrid').classList.contains('neighborhoods-collapsed') ? 'Show All Neighborhoods' : 'Show Less';">
+                <button type="button" class="neighborhoods-toggle-btn" id="neighborhoodsToggle" aria-controls="neighborhoodsGrid" aria-expanded="false"
+                    onclick="const collapsed = document.getElementById('neighborhoodsGrid').classList.toggle('neighborhoods-collapsed'); this.setAttribute('aria-expanded', String(!collapsed)); this.textContent = collapsed ? 'Show All Neighborhoods' : 'Show Less';">
                     Show All Neighborhoods
                 </button>
             </div>
@@ -819,32 +793,29 @@
             <h2>Our Chicago Smart Home Services</h2>
             <ul>
                 <li><strong>Smart Home Automation:</strong> Control4 and URC systems for complete home control</li>
-                <li><strong>Home Theater Installation:</strong> 4K/8K projectors, Dolby Atmos sound systems</li>
-                <li><strong>WiFi & Networking:</strong> Mesh networks for reliable internet throughout your home</li>
-                <li><strong>Security & Surveillance:</strong> 4K cameras and smart doorbells</li>
+                <li><strong>Home Theater Installation:</strong> Screen placement, projection and surround sound</li>
+                <li><strong>WiFi & Networking:</strong> Coverage checks, access point placement and wired connections</li>
+                <li><strong>Security & Surveillance:</strong> Camera views and video doorbells</li>
                 <li><strong>Smart Lighting:</strong> Lutron and automated lighting control</li>
                 <li><strong>Motorized Shades:</strong> Hunter Douglas and automated window treatments</li>
                 <li><strong>Whole Home Audio:</strong> Sonos and multi-room audio systems</li>
             </ul>
 
-            <h2>Get a Project Plan in Chicago</h2>
-            <p>We offer free project reviews for Chicago homeowners. Share your goals and existing setup so we can recommend the right next step. We will confirm what the review includes and whether an in-home visit is needed before scheduling.</p>
-
             <div class="cta-box">
-                <h2>Ready to Make Your Chicago Home Smart?</h2>
-                <p>Start with your rooms, goals, and any existing equipment. We will help you understand the options and confirm the scope of the next step.</p>
+                <h2>Tell us about your Chicago home</h2>
+                <p>Share your neighborhood, the room and what you want to change. We’ll explain what we can review with you and whether we need to visit.</p>
                 <a href="/contact/" class="btn-primary">Send Project Details</a>
                 <p style="margin-top: 1.5rem; font-size: 0.95rem; color: var(--text-secondary);">Or call <a href="tel:+13124397500" class="phone-link">(312) 439-7500</a>.</p>
             </div>
 
             <div class="related-services">
-                <h3>Related Services & Proof</h3>
+                <h3>Explore services and projects</h3>
                 <p>
-                    <a href="/smart-home-control/">Smart Home Control</a> |
-                    <a href="/control4-installer-chicago/">Control4 Installer</a> |
-                    <a href="/urc-programming-chicago/">URC Programming</a> |
-                    <a href="/residential-wifi-network/">WiFi & Networking</a> |
-                    <a href="/projects/">Projects</a> |
+                    <a href="/smart-home-control/">Smart Home Control</a>
+                    <a href="/control4-installer-chicago/">Control4 Installer</a>
+                    <a href="/urc-programming-chicago/">URC Programming</a>
+                    <a href="/residential-wifi-network/">WiFi & Networking</a>
+                    <a href="/projects/">Projects</a>
                     <a href="/services/">Services</a>
                 </p>
             </div>

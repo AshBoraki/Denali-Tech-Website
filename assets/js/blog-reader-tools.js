@@ -27,6 +27,9 @@
       ".dt-blog-reader-guide>summary:focus-visible,.dt-blog-reader-guide a:focus-visible{outline:3px solid #fdba74;outline-offset:3px}",
       ".dt-blog-reader-action{border-top:1px solid #3a4b62;margin:.35rem 0 0}",
       ".dt-blog-reader-target{scroll-margin-top:96px}",
+      ".dt-table-scroll:focus-visible{outline:3px solid currentColor;outline-offset:3px}",
+      "main .dt-table-hint{margin:.65rem 0;font-size:.9rem;line-height:1.5;color:inherit}",
+      "main .dt-table-hint[hidden]{display:none}",
       "@media(max-width:760px){.dt-blog-reader-links{grid-template-columns:1fr}}"
     ].join("");
     document.head.appendChild(style);
@@ -51,16 +54,53 @@
     return candidate;
   }
 
+  // Only add a tab stop when a reader actually needs to pan across columns.
+  function enableTableScrolling(main) {
+    main.querySelectorAll("div:not([tabindex]):not([role]) > table, [data-reader-comparison]").forEach(function (item) {
+      var isTable = item.tagName === "TABLE";
+      var wrap = isTable ? item.parentElement : item;
+      if (wrap.hasAttribute("aria-label") || wrap.hasAttribute("aria-labelledby")) return;
+      var section = wrap.closest("section");
+      var heading = section && section.querySelector("h2, h3");
+      var label = wrap.getAttribute("data-reader-comparison") || (heading ? heading.textContent.trim() : "Comparison");
+      var hint = document.createElement("p");
+      hint.className = "dt-table-hint";
+      hint.textContent = isTable ? "Scroll sideways for more columns." : "Scroll sideways to compare all models.";
+      hint.setAttribute("aria-hidden", "true");
+      wrap.before(hint);
+      function update() {
+        var scrollable = wrap.scrollWidth > wrap.clientWidth && /^(auto|scroll)$/.test(window.getComputedStyle(wrap).overflowX);
+        hint.hidden = !scrollable;
+        wrap.classList.toggle("dt-table-scroll", scrollable);
+        if (scrollable) {
+          wrap.tabIndex = 0;
+          wrap.setAttribute("role", "region");
+          wrap.setAttribute("aria-label", label + (isTable ? " — scrollable table" : " — scrollable comparison"));
+        } else {
+          wrap.removeAttribute("tabindex");
+          wrap.removeAttribute("role");
+          wrap.removeAttribute("aria-label");
+        }
+      }
+      update();
+      if (window.ResizeObserver) {
+        var observer = new window.ResizeObserver(update);
+        observer.observe(wrap);
+        if (isTable) observer.observe(item);
+      }
+    });
+  }
+
   function init() {
     if (document.querySelector(".dt-blog-reader-guide")) return;
 
     var main = document.querySelector("main");
     if (!main) return;
 
+    addStyles();
+    enableTableScrolling(main);
     var headings = getArticleHeadings(main);
     if (headings.length < 2) return;
-
-    addStyles();
 
     headings.forEach(function (heading) {
       if (!heading.id) heading.id = uniqueId(slugify(heading.textContent));
