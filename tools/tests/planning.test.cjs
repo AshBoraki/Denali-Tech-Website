@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const mockStore = () => { const data = new Map(); return { getItem: k => data.get(k) || null, setItem: (k,v) => data.set(k,v), removeItem: k => data.delete(k) }; };
 
-function planningContactEnvironment(search = '?planner=cameras') {
+function planningContactEnvironment(search = '?planner=cameras', initialMethod = 'No preference') {
   const storage = mockStore();
   const summary = 'My planning summary: review the driveway views.';
   session.write(storage, session.handoffKey, { tool: 'cameras', text: summary });
@@ -23,6 +23,7 @@ function planningContactEnvironment(search = '?planner=cameras') {
       removeAttribute(name) { attributes.delete(name); },
       append(...nodes) { this.children.push(...nodes); },
       prepend(node) { this.children.unshift(node); },
+      after(node) { this.nextSibling = node; },
       addEventListener(name, listener) { this.listeners[name] = listener; },
       dispatchEvent(event) { this.events.push(event); },
       focus() { this.focused = true; },
@@ -31,10 +32,15 @@ function planningContactEnvironment(search = '?planner=cameras') {
   }
   const form = element('form'), details = element('textarea'), phone = element('input');
   const service = element('select'), phoneLabel = element('label');
+  const preference = element('select'), phoneError = element('span');
+  preference.value = initialMethod;
   phone.type = 'tel'; phone.required = true;
   phone.setAttribute('aria-required', 'true');
   service.options = [{ value: '' }, { value: 'Cameras & Security' }];
-  const nodes = { 'booking-form': form, 'booking-details': details, 'booking-phone': phone, 'booking-service': service };
+  const nodes = {
+    'booking-form': form, 'booking-details': details, 'booking-phone': phone, 'booking-service': service,
+    'booking-contact-preference': preference, 'phone-error': phoneError
+  };
   const document = {
     readyState: 'complete',
     getElementById: id => nodes[id],
@@ -42,11 +48,9 @@ function planningContactEnvironment(search = '?planner=cameras') {
     createElement: element
   };
   const source = fs.readFileSync(path.resolve(__dirname, '../../assets/js/planning-contact.js'), 'utf8');
-  vm.runInNewContext(source, {
-    window: { location: { search }, sessionStorage: storage, DenaliPlanSession: session },
-    document, URLSearchParams, Event
-  });
-  return { form, details, phone, phoneLabel, storage, summary };
+  const window = Object.assign(element('window'), { location: { search }, sessionStorage: storage, DenaliPlanSession: session });
+  vm.runInNewContext(source, { window, document, URLSearchParams, Event });
+  return { form, details, phone, phoneLabel, storage, summary, preference, phoneError, window };
 }
 
 function contactValidationSource() {
@@ -196,8 +200,43 @@ test('optional phone marker is restricted to allowlisted planner arrivals', () =
   }
 });
 
-test('actual contact submit query validates populated optional planner phone but permits blank', () => {
-  const { phone } = planningContactEnvironment();
+test('planner phone requirements track contact preferences, including restored form values', () => {
+  for (const tool of ['prewire', 'cameras', 'existing']) {
+    const { preference, phone, phoneLabel, phoneError, form, window } = planningContactEnvironment('?planner=' + tool, 'Text message');
+    assert.equal(phone.required, true);
+    assert.equal(phone.getAttribute('aria-required'), 'true');
+    assert.match(phoneLabel.textContent, /\*/);
+    assert.match(preference.nextSibling.textContent, /required/);
+    assert.equal(preference.getAttribute('aria-describedby'), preference.nextSibling.id);
+    phone.setAttribute('aria-invalid', 'true');
+    phoneError.textContent = 'This field is required';
+    preference.value = 'Email';
+    preference.listeners.change();
+    assert.equal(phone.required, false);
+    assert.equal(phone.getAttribute('aria-required'), 'false');
+    assert.match(phoneLabel.textContent, /optional/);
+    assert.equal(phoneError.textContent, '');
+    assert.equal(phoneError.getAttribute('aria-hidden'), 'true');
+    assert.equal(phone.getAttribute('aria-invalid'), null);
+    assert.equal(preference.nextSibling.textContent, '');
+    preference.value = 'Phone call';
+    window.listeners.pageshow();
+    assert.equal(phone.required, true);
+    phone.value = '123';
+    phone.setAttribute('aria-invalid', 'true');
+    preference.value = 'No preference';
+    preference.listeners.change();
+    assert.equal(phone.required, false);
+    assert.equal(phone.getAttribute('aria-invalid'), 'true', 'A malformed number still needs attention');
+    assert.equal(phone.value, '123');
+    preference.value = 'Text message';
+    form.listeners.submit();
+    assert.equal(phone.required, true);
+  }
+});
+
+test('actual contact submit validates optional and required planner numbers for each preference', () => {
+  const { phone, preference } = planningContactEnvironment();
   const source = contactValidationSource();
   const queried = [];
   const bookingForm = {
@@ -210,14 +249,19 @@ test('actual contact submit query validates populated optional planner phone but
       return matches ? [phone] : [];
     }
   };
-  for (const [value, invalid] of [['', false], ['123', true], ['(312) 555-1212', false]]) {
-    phone.value = value;
-    const result = vm.runInNewContext(source, {
-      bookingForm, validationTimeouts: new Map(), clearTimeout, setTimeout,
-      getFieldErrorElement: () => null
-    });
-    assert.equal(result.length, invalid ? 1 : 0, 'Phone value: ' + JSON.stringify(value));
-    if (invalid) assert.equal(result[0], phone);
+  for (const method of ['No preference', 'Email', 'Phone call', 'Text message']) {
+    preference.value = method;
+    preference.listeners.change();
+    const required = method === 'Phone call' || method === 'Text message';
+    for (const [value, invalid] of [['', required], ['123', true], ['(312) 555-1212', false]]) {
+      phone.value = value;
+      const result = vm.runInNewContext(source, {
+        bookingForm, validationTimeouts: new Map(), clearTimeout, setTimeout,
+        getFieldErrorElement: () => null
+      });
+      assert.equal(result.length, invalid ? 1 : 0, method + ' phone value: ' + JSON.stringify(value));
+      if (invalid) assert.equal(result[0], phone);
+    }
   }
   assert.ok(queried.every(selector => selector.includes('input[data-planner-optional-phone]')));
 });

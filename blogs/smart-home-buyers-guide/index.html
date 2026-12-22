@@ -478,6 +478,14 @@
             margin-bottom: 0;
         }
         
+        @media (max-width: 540px) {
+            .blog-navigation {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 1rem;
+            }
+            .nav-post { padding: 1rem; overflow-wrap: anywhere; }
+        }
+
         @media (max-width: 768px) {
             .blog-container {
                 padding: 100px 1rem 2rem;

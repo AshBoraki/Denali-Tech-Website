@@ -54,7 +54,7 @@ test('Installation cards use existing Denali project-video frames and native cra
     assert.match(card[0], /object-fit: contain/);
     assert.doesNotMatch(card[0], /onclick=|onkeydown=|tabindex=|role="article"/);
   }
-  assert.match(html, /Control4 manufacturer images\. See our installations below/);
+  assert.match(html, /Control4 manufacturer images\. See our installations above/);
   assert.match(html, /control4-countertop-remote\.webp 1800w/);
   assert.match(html, /control4-kitchen-lighting-scene\.webp 1800w/);
 });
@@ -85,6 +85,7 @@ test('Homepage structured data uses the current existing logo without adding rev
   }
   const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
   const business = schemas.find(s=>Array.isArray(s['@type']) && s['@type'].includes('LocalBusiness'));
+  assert.ok(!schemas.some(s => s['@type'] === 'BreadcrumbList' && s.itemListElement.length < 2));
   assert.equal(business.url, 'https://denalitechs.com/');
   assert.equal(business.telephone, '+1-312-439-7500');
   assert.equal(business.logo, 'https://denalitechs.com/Video/Denali-Tech-Google-Logo-Final-Polished.png');

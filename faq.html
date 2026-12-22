@@ -678,12 +678,16 @@
             transition: all var(--transition);
         }
 
-        .faq-item.active {
+        .faq-item[open] {
             border-color: var(--accent-primary);
             box-shadow: var(--shadow-subtle);
         }
 
         .faq-question {
+            list-style: none;
+            overflow-wrap: anywhere;
+            gap: 1rem;
+            scroll-margin-top: 90px;
             padding: 1.5rem;
             cursor: pointer;
             display: flex;
@@ -696,9 +700,9 @@
             transition: color var(--transition);
         }
 
-        .faq-question:hover {
-            color: var(--accent-primary);
-        }
+        .faq-question::-webkit-details-marker { display: none; }
+        .faq-question:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+        .faq-question:focus-visible { outline: 3px solid currentColor; outline-offset: -5px; }
 
         .faq-question-icon {
             font-size: 1.5rem;
@@ -706,19 +710,16 @@
             color: var(--accent-primary);
         }
 
-        .faq-item.active .faq-question-icon {
+        .faq-item[open] .faq-question-icon {
             transform: rotate(180deg);
         }
 
-        .faq-answer {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.3s ease, padding 0.3s ease;
-            padding: 0 1.5rem;
+        @media (prefers-reduced-motion: reduce) {
+            .faq-question-icon { transition: none; }
         }
 
-        .faq-item.active .faq-answer {
-            max-height: 500px;
+        .faq-answer {
+            overflow-wrap: anywhere;
             padding: 0 1.5rem 1.5rem;
         }
 
@@ -1209,14 +1210,25 @@
                 padding: 80px 0 40px;
             }
 
+            .hero-content, .cta-section {
+                overflow-wrap: anywhere;
+            }
+
+            .hero-content { padding-inline: 5%; }
+            .hero h1, .cta-section h2 { font-size: clamp(1.5rem, 10vw, 2.5rem); }
+            .cta-section .btn-primary { max-width: 100%; padding-inline: 16px; }
+
             .faq-section {
                 padding: 40px 5%;
             }
 
             .faq-question {
-                padding: 1.25rem;
+                padding: 20px;
+                gap: 12px;
                 font-size: 1rem;
             }
+
+            .faq-answer { padding: 0 20px 20px; }
 
             .footer-main-grid {
                 grid-template-columns: 1fr;
@@ -1293,7 +1305,7 @@
         {
           "@type": "Question",
           "name": "Which systems do you install?",
-          "acceptedAnswer": {"@type": "Answer","text": "We install smart lighting, motorized shades, home theaters, whole-home audio, WiFi networking, and security systems. We're authorized dealers for Control4, URC, Lutron, Sonos, and many other dealer-supported brands."}
+          "acceptedAnswer": {"@type": "Answer","text": "We install smart lighting, motorized shades, home theaters, whole-home audio, WiFi networks and security systems. We’re authorized dealers for Control4 and URC."}
         },
         {
           "@type": "Question",
@@ -1303,17 +1315,17 @@
         {
           "@type": "Question",
           "name": "Do you provide warranty and support?",
-          "acceptedAnswer": {"@type": "Answer","text": "Absolutely! All products come with full manufacturer warranty, and we provide ongoing support. If something doesn't work right, just call us - we'll fix it quickly, no questions asked. We're here for you long after installation."}
+          "acceptedAnswer": {"@type": "Answer","text": "Yes. Your proposal or service agreement explains what’s covered, which support is included and when there may be a service charge. Product warranties vary by manufacturer and model."}
         },
         {
           "@type": "Question",
           "name": "Can I control everything from my phone?",
-          "acceptedAnswer": {"@type": "Answer","text": "Yes! Most of our systems can be controlled from your smartphone or tablet. You can also use voice control with Alexa or Google Assistant, or use dedicated remotes and keypads. We'll set it up to work the way that's easiest for you."}
+          "acceptedAnswer": {"@type": "Answer","text": "That depends on your equipment. Many systems let you adjust lights, music or temperature from an app. A keypad by the door or a remote on the sofa can be quicker for everyday use."}
         },
         {
           "@type": "Question",
           "name": "Do I need to be tech-savvy to use these systems?",
-          "acceptedAnswer": {"@type": "Answer","text": "Not at all! That's exactly why we exist - to make smart home technology simple for everyone. We design systems that are easy to use, and we'll train you on how to use everything. We make it simple, not complicated."}
+          "acceptedAnswer": {"@type": "Answer","text": "No. We’ll walk you through everyday tasks, like watching TV, playing music or turning off the lights before bed."}
         },
         {
           "@type": "Question",
@@ -1323,22 +1335,22 @@
         {
           "@type": "Question",
           "name": "Do you work with existing systems or only new installations?",
-          "acceptedAnswer": {"@type": "Answer","text": "We work with both! We can integrate new smart home technology with your existing systems, or start fresh with a complete installation. During your project review, we'll assess your current setup and recommend a practical approach for your needs."}
+          "acceptedAnswer": {"@type": "Answer","text": "We do both. If you already have a system, we’ll check what still works, what can be reprogrammed and what needs replacing."}
         },
         {
           "@type": "Question",
           "name": "What brands do you work with?",
-          "acceptedAnswer": {"@type": "Answer","text": "We're authorized dealers for Control4, URC, Lutron, Sonos, Sony, KEF, Klipsch, Marantz, JVC, and many other dealer-supported brands. We only work with brands we install and support that we've tested and know work well. Check out our Brands page to see all our partners."}
+          "acceptedAnswer": {"@type": "Answer","text": "We’re authorized Control4 and URC dealers. We also work with Lutron, Sonos, Sony, KEF, Klipsch, Marantz and JVC. Tell us what you already own so we can check what will work together."}
         },
         {
           "@type": "Question",
           "name": "Do you offer financing options?",
-          "acceptedAnswer": {"@type": "Answer","text": "Yes, we offer flexible financing options to make smart home technology accessible. During your consultation, we'll discuss your budget and show you financing options that work for you. We want to make it easy for you to get the smart home you deserve."}
+          "acceptedAnswer": {"@type": "Answer","text": "Ask us about financing when you share your project plans. We’ll confirm which options are available for your project before you plan around a monthly payment."}
         },
         {
           "@type": "Question",
           "name": "What if something breaks after installation?",
-          "acceptedAnswer": {"@type": "Answer","text": "Don't worry! All products come with manufacturer warranty, and we provide ongoing support. If something doesn't work right, just give us a call. We'll troubleshoot over the phone or come out to fix it. Your satisfaction is our priority, and we're here for you long after installation."}
+          "acceptedAnswer": {"@type": "Answer","text": "Tell us which room is affected, what stopped working and when you first noticed it. We’ll check your coverage and explain the next step, including any service charges, before scheduling a visit."}
         }
       ]
     }
@@ -1403,7 +1415,7 @@
         <div class="hero-background"></div>
         <div class="hero-content">
             <h1>Frequently Asked Questions</h1>
-            <p>Got questions? We've got answers. Find everything you need to know about our smart home automation services, installation process, and more.</p>
+            <p>What to expect before installation, what you can keep, and how to get help afterward.</p>
         </div>
     </section>
 
@@ -1412,114 +1424,114 @@
         <div class="container">
             <div class="faq-container">
                 <div class="faq-list">
-                    <div class="faq-item">
-                        <div class="faq-question">
+                    <details class="faq-item" name="homeowner-questions">
+                        <summary class="faq-question">
                             <span>Do you offer project reviews?</span>
-                            <span class="faq-question-icon">▼</span>
-                        </div>
+                            <span class="faq-question-icon" aria-hidden="true">▼</span>
+                        </summary>
                         <div class="faq-answer">
                             <p>Start with the property location, the rooms involved, and a short description of what you want to change. We will ask for photos if they would help and explain any cost before scheduling a review or visit.</p>
                         </div>
-                    </div>
-                    <div class="faq-item">
-                        <div class="faq-question">
+                    </details>
+                    <details class="faq-item" name="homeowner-questions">
+                        <summary class="faq-question">
                             <span>What areas do you serve?</span>
-                            <span class="faq-question-icon">▼</span>
-                        </div>
+                            <span class="faq-question-icon" aria-hidden="true">▼</span>
+                        </summary>
                         <div class="faq-answer">
                             <p>We serve Mt Prospect and the greater Chicago metro area, including Arlington Heights, Schaumburg, Elk Grove Village, Des Plaines, Park Ridge, Niles, Skokie, Evanston, Glenview, Northbrook, and surrounding communities.</p>
                         </div>
-                    </div>
-                    <div class="faq-item">
-                        <div class="faq-question">
+                    </details>
+                    <details class="faq-item" name="homeowner-questions">
+                        <summary class="faq-question">
                             <span>Which systems do you install?</span>
-                            <span class="faq-question-icon">▼</span>
-                        </div>
+                            <span class="faq-question-icon" aria-hidden="true">▼</span>
+                        </summary>
                         <div class="faq-answer">
-                            <p>We install smart lighting, motorized shades, home theaters, whole-home audio, WiFi networking, and security systems. We're authorized dealers for Control4, URC, Lutron, Sonos, Sony, KEF, Klipsch, Marantz, JVC, and many other dealer-supported brands.</p>
+                            <p>We install smart lighting, motorized shades, home theaters, whole-home audio, WiFi networks and security systems. We’re authorized dealers for Control4 and URC.</p>
                         </div>
-                    </div>
-                    <div class="faq-item">
-                        <div class="faq-question">
+                    </details>
+                    <details class="faq-item" name="homeowner-questions">
+                        <summary class="faq-question">
                             <span>How long does installation take?</span>
-                            <span class="faq-question-icon">▼</span>
-                        </div>
+                            <span class="faq-question-icon" aria-hidden="true">▼</span>
+                        </summary>
                         <div class="faq-answer">
                             <p>Installation time varies based on the scope of your project. A simple WiFi network setup might take a few hours, while a complete whole-home automation system could take several days. We'll provide a detailed timeline during your consultation.</p>
                         </div>
-                    </div>
-                    <div class="faq-item">
-                        <div class="faq-question">
+                    </details>
+                    <details class="faq-item" name="homeowner-questions">
+                        <summary class="faq-question">
                             <span>Do you provide warranty and support?</span>
-                            <span class="faq-question-icon">▼</span>
-                        </div>
+                            <span class="faq-question-icon" aria-hidden="true">▼</span>
+                        </summary>
                         <div class="faq-answer">
-                            <p>Absolutely! All products come with full manufacturer warranty, and we provide ongoing support. If something doesn't work right, just call us - we'll fix it quickly, no questions asked. We're here for you long after installation.</p>
+                            <p>Yes. Your proposal or service agreement explains what’s covered, which support is included and when there may be a service charge. Product warranties vary by manufacturer and model.</p>
                         </div>
-                    </div>
-                    <div class="faq-item">
-                        <div class="faq-question">
+                    </details>
+                    <details class="faq-item" name="homeowner-questions">
+                        <summary class="faq-question">
                             <span>Can I control everything from my phone?</span>
-                            <span class="faq-question-icon">▼</span>
-                        </div>
+                            <span class="faq-question-icon" aria-hidden="true">▼</span>
+                        </summary>
                         <div class="faq-answer">
-                            <p>Yes! Most of our systems can be controlled from your smartphone or tablet. You can also use voice control with Alexa or Google Assistant, or use dedicated remotes and keypads. We'll set it up to work the way that's easiest for you.</p>
+                            <p>That depends on your equipment. Many systems let you adjust lights, music or temperature from an app. A keypad by the door or a remote on the sofa can be quicker for everyday use.</p>
                         </div>
-                    </div>
-                    <div class="faq-item">
-                        <div class="faq-question">
+                    </details>
+                    <details class="faq-item" name="homeowner-questions">
+                        <summary class="faq-question">
                             <span>Do I need to be tech-savvy to use these systems?</span>
-                            <span class="faq-question-icon">▼</span>
-                        </div>
+                            <span class="faq-question-icon" aria-hidden="true">▼</span>
+                        </summary>
                         <div class="faq-answer">
-                            <p>Not at all! That's exactly why we exist - to make smart home technology simple for everyone. We design systems that are easy to use, and we'll train you on how to use everything. We make it simple, not complicated.</p>
+                            <p>No. We’ll walk you through everyday tasks, like watching TV, playing music or turning off the lights before bed.</p>
                         </div>
-                    </div>
-                    <div class="faq-item">
-                        <div class="faq-question">
+                    </details>
+                    <details class="faq-item" name="homeowner-questions">
+                        <summary class="faq-question">
                             <span>Do you work with existing systems or only new installations?</span>
-                            <span class="faq-question-icon">▼</span>
-                        </div>
+                            <span class="faq-question-icon" aria-hidden="true">▼</span>
+                        </summary>
                         <div class="faq-answer">
-                            <p>We work with both! We can integrate new smart home technology with your existing systems, or start fresh with a complete installation. During your project review, we'll assess your current setup and recommend a practical approach for your needs.</p>
+                            <p>We do both. If you already have a system, we’ll check what still works, what can be reprogrammed and what needs replacing.</p>
                         </div>
-                    </div>
-                    <div class="faq-item">
-                        <div class="faq-question">
+                    </details>
+                    <details class="faq-item" name="homeowner-questions">
+                        <summary class="faq-question">
                             <span>What brands do you work with?</span>
-                            <span class="faq-question-icon">▼</span>
-                        </div>
+                            <span class="faq-question-icon" aria-hidden="true">▼</span>
+                        </summary>
                         <div class="faq-answer">
-                            <p>We're authorized dealers for Control4, URC, Lutron, Sonos, Sony, KEF, Klipsch, Marantz, JVC, and many other dealer-supported brands. We only work with brands we install and support that we've tested and know work well. Check out our Brands page to see all our partners.</p>
+                            <p>We’re authorized Control4 and URC dealers. We also work with Lutron, Sonos, Sony, KEF, Klipsch, Marantz and JVC. Tell us what you already own so we can check what will work together.</p>
                         </div>
-                    </div>
-                    <div class="faq-item">
-                        <div class="faq-question">
+                    </details>
+                    <details class="faq-item" name="homeowner-questions">
+                        <summary class="faq-question">
                             <span>Do you offer financing options?</span>
-                            <span class="faq-question-icon">▼</span>
-                        </div>
+                            <span class="faq-question-icon" aria-hidden="true">▼</span>
+                        </summary>
                         <div class="faq-answer">
-                            <p>Yes, we offer flexible financing options to make smart home technology accessible. During your consultation, we'll discuss your budget and show you financing options that work for you. We want to make it easy for you to get the smart home you deserve.</p>
+                            <p>Ask us about financing when you share your project plans. We’ll confirm which options are available for your project before you plan around a monthly payment.</p>
                         </div>
-                    </div>
-                    <div class="faq-item">
-                        <div class="faq-question">
+                    </details>
+                    <details class="faq-item" name="homeowner-questions">
+                        <summary class="faq-question">
                             <span>What if something breaks after installation?</span>
-                            <span class="faq-question-icon">▼</span>
-                        </div>
+                            <span class="faq-question-icon" aria-hidden="true">▼</span>
+                        </summary>
                         <div class="faq-answer">
-                            <p>Don't worry! All products come with manufacturer warranty, and we provide ongoing support. If something doesn't work right, just give us a call. We'll troubleshoot over the phone or come out to fix it. Your satisfaction is our priority, and we're here for you long after installation.</p>
+                            <p>Tell us which room is affected, what stopped working and when you first noticed it. We’ll check your coverage and explain the next step, including any service charges, before scheduling a visit.</p>
                         </div>
-                    </div>
-                    <div class="faq-item">
-                        <div class="faq-question">
+                    </details>
+                    <details class="faq-item" name="homeowner-questions">
+                        <summary class="faq-question">
                             <span>How much does a smart home system cost?</span>
-                            <span class="faq-question-icon">▼</span>
-                        </div>
+                            <span class="faq-question-icon" aria-hidden="true">▼</span>
+                        </summary>
                         <div class="faq-answer">
                             <p>Every home is different, so pricing varies with the rooms, functions, infrastructure, equipment, installation access, programming, and support. A useful quote names the equipment and labor, along with assumptions, exclusions, subscriptions, taxes, warranty, and support terms.</p>
                         </div>
-                    </div>
+                    </details>
                 </div>
             </div>
         </div>
@@ -1790,23 +1802,6 @@
                 });
             }
 
-            // FAQ Accordion Functionality
-            document.querySelectorAll('.faq-question').forEach(question => {
-                question.addEventListener('click', () => {
-                    const faqItem = question.parentElement;
-                    const isActive = faqItem.classList.contains('active');
-
-                    // Close all FAQ items
-                    document.querySelectorAll('.faq-item').forEach(item => {
-                        item.classList.remove('active');
-                    });
-
-                    // Open clicked item if it wasn't active
-                    if (!isActive) {
-                        faqItem.classList.add('active');
-                    }
-                });
-            });
         });
     </script>
     </main>

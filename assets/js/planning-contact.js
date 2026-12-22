@@ -10,11 +10,38 @@
     const details = document.getElementById('booking-details');
     const phone = document.getElementById('booking-phone');
     const service = document.getElementById('booking-service');
-    if (!form || !details || !phone) return;
-    phone.required = false; phone.setAttribute('aria-required', 'false');
-    phone.setAttribute('data-planner-optional-phone', 'true');
+    const preference = document.getElementById('booking-contact-preference');
+    if (!form || !details || !phone || !preference) return;
     const phoneLabel = document.querySelector('label[for="booking-phone"]');
-    if (phoneLabel) phoneLabel.textContent = 'Phone number (optional)';
+    const phoneError = document.getElementById('phone-error');
+    const hint = document.createElement('small');
+    hint.id = 'planner-phone-hint';
+    hint.setAttribute('role', 'status');
+    preference.setAttribute('aria-describedby', hint.id);
+    preference.after(hint);
+    // Even when optional, a number that was entered must pass the form's phone check.
+    phone.setAttribute('data-planner-optional-phone', 'true');
+    function syncPhoneRequirement() {
+      const required = preference.value === 'Text message' || preference.value === 'Phone call';
+      phone.required = required;
+      phone.setAttribute('aria-required', String(required));
+      if (phoneLabel) phoneLabel.textContent = required ? 'Phone number *' : 'Phone number (optional)';
+      hint.className = required ? 'field-hint' : '';
+      hint.textContent = required ? 'A phone number is required for a text or call.' : '';
+      if (!required && !phone.value.trim() && phone.getAttribute('aria-invalid') === 'true') {
+        phone.classList.remove('error');
+        phone.removeAttribute('aria-invalid');
+        if (phoneError) {
+          phoneError.classList.remove('show');
+          phoneError.textContent = '';
+          phoneError.setAttribute('aria-hidden', 'true');
+        }
+      }
+    }
+    syncPhoneRequirement();
+    preference.addEventListener('change', syncPhoneRequirement);
+    window.addEventListener('pageshow', syncPhoneRequirement);
+    form.addEventListener('submit', syncPhoneRequirement, true);
     const banner = document.createElement('div'); banner.setAttribute('data-clarity-mask', 'true');
     banner.style.cssText = 'padding:16px 18px;margin:0 0 24px;border:1px solid #c8d9d0;border-radius:10px;background:#eff6f1;color:#173c28;line-height:1.6;font-size:15px';
     const text = document.createElement('p'); text.style.margin = '0'; banner.append(text);

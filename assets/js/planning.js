@@ -149,7 +149,7 @@
     });
     const facts = node('details', 'plan-facts'); facts.append(node('summary', '', 'Review the answers behind this plan'));
     const list = node('dl'); r.facts.forEach(f => { list.append(node('dt', '', f.label), node('dd', '', f.value)); }); facts.append(list); shell.append(facts);
-    const review = node('section', 'plan-review'); review.append(node('h3', '', r.next), node('p', '', 'Your summary will be included in the contact form. Add your name, email, and city or ZIP so we can review the next step. Phone is optional.'));
+    const review = node('section', 'plan-review'); review.append(node('h3', '', r.next), node('p', '', 'Your summary will be included in the contact form. Add your name, email, and city or ZIP so we can review the next step. A phone number is optional unless you prefer a text or call.'));
     const reviewButton = button('Have Denali review my plan', 'plan-button plan-button-primary', () => {
       const stored = session.write(storage, session.handoffKey, { tool, text: rules.asText(r) });
       const href = `/contact/?source=planning-center&guide=${encodeURIComponent(tool)}&planner=${encodeURIComponent(tool)}#booking`;

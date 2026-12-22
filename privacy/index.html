@@ -153,6 +153,9 @@
     }
     .skip-link:focus {
         top: 0;
+        color: #111827;
+        background: white;
+        transition: none;
         outline: 3px solid var(--accent-hover);
         outline-offset: 2px;
     }
@@ -1171,7 +1174,7 @@
 
 
     <!-- Shared Mobile Menu Script -->
-    <script src="../assets/js/mobile-menu.js?v=20260323d" defer></script>
+    <script src="../assets/js/mobile-menu.js?v=20261221" defer></script>
 
     <!-- Shared Mobile Menu Styles -->
     <link rel="stylesheet" href="/assets/css/mobile-menu.css">
@@ -1179,7 +1182,7 @@
 </head>
 <body>
     <!-- Skip Navigation Link -->
-    <a href="/#main-content" class="skip-link">Skip to main content</a>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MWPTRPDR"
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -1194,6 +1197,11 @@
                     </picture>
                     <span class="logo-text">Denali Tech</span>
                 </a>
+                <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
                 <ul class="nav-links" id="navLinks">
                     <li><a href="/">Home</a></li>
                     <li><a href="/services/">Services</a></li>
@@ -1203,11 +1211,6 @@
                 </ul>
             </nav>
             <div class="header-actions">
-                    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
                     <a href="/contact/?source=site-navigation#booking" class="cta-button call-now-button">
                         <span class="phone-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1222,14 +1225,14 @@
     </header>
 
     <!-- Main Content -->
-    <main class="main-content">
+    <main id="main-content" class="main-content" tabindex="-1">
         <div class="content-header">
             <h1>Privacy Policy & Terms</h1>
             <p>How we protect your information and what you can expect from us</p>
         </div>
 
         <div class="last-updated">
-            <p><strong>Last Updated:</strong> June 6, 2026</p>
+            <p><strong>Last Updated:</strong> December 21, 2026</p>
         </div>
 
         <div class="content-section">
@@ -1312,8 +1315,8 @@
             <ul>
                 <li>Professional installation and setup</li>
                 <li>Ongoing support and maintenance</li>
-                <li>Warranty on all products and services</li>
-                <li>24/7 customer support</li>
+                <li>Warranty coverage as described in your project documents and applicable manufacturer warranties</li>
+                <li>Support hours, included service and any additional charges as explained in your proposal or service agreement</li>
             </ul>
         </div>
 

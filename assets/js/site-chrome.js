@@ -191,8 +191,13 @@
     });
 
     document.addEventListener("keydown", function (event) {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || button.getAttribute("aria-expanded") !== "true") return;
       closeMenu();
+      button.focus();
+    });
+
+    document.addEventListener("focusin", function (event) {
+      if (button.getAttribute("aria-expanded") === "true" && !nav.contains(event.target)) closeMenu();
     });
 
     // A wider viewport hides the toggle; do not leave its mobile scroll lock behind.
@@ -206,9 +211,9 @@
     }
 
     nav.appendChild(brand);
+    nav.appendChild(button);
     nav.appendChild(links);
     nav.appendChild(cta);
-    nav.appendChild(button);
     header.appendChild(nav);
     return header;
   }
@@ -382,9 +387,9 @@
     document.body.insertBefore(header, document.body.firstChild);
     document.body.insertBefore(spacer, header.nextSibling);
     // Keep the skip link first in keyboard order after injecting navigation.
-    var skipLink = document.querySelector("a.skip-link");
     var mainContent = document.querySelector("main");
-    if (skipLink && mainContent) {
+    if (mainContent) {
+      var skipLink = document.querySelector("a.skip-link") || makeElement("a", "skip-link", "Skip to main content");
       if (!mainContent.id) mainContent.id = "dt-main-content";
       if (!mainContent.hasAttribute("tabindex")) mainContent.setAttribute("tabindex", "-1");
       // Some legacy pages use <base href="/">; a bare fragment would target home.

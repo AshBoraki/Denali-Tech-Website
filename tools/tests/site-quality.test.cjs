@@ -22,6 +22,8 @@ function buildNavigationForTest(legacyListener = false) {
       };
     }
     appendChild(child) { this.children.push(child); }
+    contains(el) { return this === el || this.children.some(child => child.contains(el)); }
+    focus() { document.activeElement = this; }
     setAttribute(name, value) { this.attributes[name] = value; }
     getAttribute(name) { return this.attributes[name]; }
     addEventListener(name, callback) { this.listeners[name] = callback; }
@@ -32,7 +34,8 @@ function buildNavigationForTest(legacyListener = false) {
   const document = {
     body: new Element('body'),
     createElement: tag => new Element(tag),
-    addEventListener() {}
+    listeners: {},
+    addEventListener(name, callback) { this.listeners[name] = callback; }
   };
   const source = read('assets/js/site-chrome.js');
   const functions = source.slice(source.indexOf('  function makeElement'), source.indexOf('  function appendFooterColumn'));
@@ -44,9 +47,62 @@ function buildNavigationForTest(legacyListener = false) {
     projectPlanHref: '/contact/?source=site-navigation#booking',
     navigationLogo: '/Video/Denali-Tech-Logo-144.webp'
   });
-  const button = header.children[0].children.at(-1);
-  return { document, header, button, query, resize: () => breakpointListener() };
+  const controls = header.children[0].children;
+  const button = controls.find(child => child.tagName === 'button');
+  const links = controls.find(child => child.tagName === 'ul');
+  return { document, header, button, links, controls, query, resize: () => breakpointListener() };
 }
+
+test('mobile menu precedes its links in tab order and restores focus on Escape only while open', () => {
+  const { document, button, links, controls } = buildNavigationForTest();
+  assert.equal(controls.indexOf(button) + 1, controls.indexOf(links));
+  assert.equal(button.getAttribute('aria-controls'), links.id);
+  button.listeners.click();
+  const link = links.children[0].children[0];
+  link.focus();
+  document.listeners.focusin({ target: link });
+  assert.equal(button.getAttribute('aria-expanded'), 'true');
+  document.listeners.keydown({ key: 'Escape' });
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+  assert.equal(document.activeElement, button);
+  assert.equal(document.body.classList.contains('dt-site-menu-lock'), false);
+  button.listeners.click();
+  document.body.focus();
+  document.listeners.focusin({ target: document.body });
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+  assert.equal(document.body.classList.contains('dt-site-menu-lock'), false);
+  document.listeners.keydown({ key: 'Escape' });
+  assert.equal(document.activeElement, document.body, 'Escape must not steal focus from the page');
+});
+
+test('skip link is first, targets the current page and keeps an existing article anchor', () => {
+  const source = read('assets/js/site-chrome.js');
+  const code = source.slice(source.indexOf('    var mainContent ='), source.indexOf('    document.body.appendChild(buildFooter())'));
+  for (const existing of [true, false]) {
+    const main = {
+      id: existing ? 'article' : '',
+      hasAttribute: () => false,
+      setAttribute(name, value) { this[name] = value; }
+    };
+    const link = existing ? { textContent: 'Skip to article' } : null;
+    const header = {};
+    const children = [header];
+    vm.runInNewContext(code, {
+      header,
+      makeElement: (tag, className, textContent) => ({ tag, className, textContent }),
+      document: {
+        querySelector: selector => selector === 'main' ? main : link,
+        body: { insertBefore: (el, before) => children.splice(children.indexOf(before), 0, el) }
+      },
+      window: { location: { pathname: '/blogs/example/', search: '?source=guide' } }
+    });
+    assert.equal(children[1], header);
+    assert.equal(main.tabindex, '-1');
+    assert.equal(children[0].href, '/blogs/example/?source=guide#' + (existing ? 'article' : 'dt-main-content'));
+    if (existing) assert.equal(children[0], link);
+    else assert.equal(children[0].textContent, 'Skip to main content');
+  }
+});
 
 for (const legacyListener of [false, true]) {
   test(`navigation unlocks scrolling when an open mobile menu becomes desktop (${legacyListener ? 'legacy' : 'modern'} listener)`, () => {

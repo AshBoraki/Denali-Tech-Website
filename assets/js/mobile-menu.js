@@ -85,7 +85,13 @@
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && navLinks.classList.contains('active')) {
                     closeMenu();
+                    menuToggle.focus();
                 }
+            });
+
+            document.addEventListener('focusin', (e) => {
+                if (navLinks.classList.contains('active') &&
+                    !navLinks.contains(e.target) && !menuToggle.contains(e.target)) closeMenu();
             });
             
             // Close menu on window resize (if resizing to desktop)

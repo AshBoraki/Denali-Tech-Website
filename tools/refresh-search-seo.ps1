@@ -160,7 +160,14 @@ foreach ($entry in $serviceAreas.GetEnumerator()) {
         "name": "Denali Tech",
         "url": "https://denalitechs.com/",
         "telephone": "+1-312-439-7500",
-        "email": "service@denalitechs.com"
+        "email": "services@denalitechs.com",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Mount Prospect",
+          "addressRegion": "IL",
+          "postalCode": "60056",
+          "addressCountry": "US"
+        }
       }
     }
     </script>

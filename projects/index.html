@@ -627,7 +627,7 @@
 
         .filter-btn.active {
             background: linear-gradient(135deg, var(--accent-primary), var(--accent-interactive));
-            color: white;
+            color: #111827;
             border-color: transparent;
             box-shadow: var(--shadow-glow);
         }
@@ -1069,6 +1069,7 @@
         }
 
         .project-card {
+            position: relative;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--border-color);
             border-radius: 16px;
@@ -1115,7 +1116,7 @@
             display: inline-block;
             padding: 0.4rem 1rem;
             background: linear-gradient(135deg, var(--accent-primary), var(--accent-interactive));
-            color: white;
+            color: #111827;
             border-radius: 6px;
             font-size: 0.8rem;
             font-weight: 600;
@@ -1143,72 +1144,99 @@
             overflow-wrap: break-word;
         }
 
+        /* Keep the heading semantic and extend its native button over the card. */
+        .project-open {
+            padding: 0;
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            text-align: inherit;
+            cursor: pointer;
+        }
+
+        .project-open::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        .project-open:focus-visible,
+        .filter-btn:focus-visible,
+        .modal button:focus-visible {
+            outline: 3px solid var(--text-primary);
+            outline-offset: 3px;
+        }
+
         /* MODAL */
         .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.92);
-            z-index: 2000;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
+            width: min(1000px, 100% - 2rem);
+            max-height: 90vh;
+            max-height: 90dvh;
+            padding: 0;
+            overflow: hidden;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal[open] {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal::backdrop {
+            background: rgba(0, 0, 0, 0.88);
             backdrop-filter: blur(10px);
         }
 
-        .modal.active {
+        .modal-controls {
             display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem clamp(1rem, 4vw, 2.5rem);
         }
 
-        .modal-content {
-            max-width: 1000px;
-            max-height: 90vh;
-            overflow-y: auto;
+        .modal-controls button {
             background: var(--bg-color);
             border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 2.5rem;
-            position: relative;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-color);
             color: var(--text-primary);
-            width: 48px;
-            height: 48px;
-            min-width: 44px;
-            min-height: 44px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
             cursor: pointer;
             font-size: 1.5rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all var(--transition);
-            font-weight: 300;
-            -webkit-tap-highlight-color: transparent;
+            transition: border-color var(--transition);
         }
 
-        .modal-close:hover {
-            background: var(--accent-primary);
+        .modal-close {
+            margin-left: auto;
+        }
+
+        .modal-controls button:hover {
             border-color: var(--accent-primary);
-            color: white;
-            transform: rotate(90deg);
+        }
+
+        .modal-content {
+            padding: 0 clamp(1rem, 4vw, 2.5rem) 1.5rem;
+            overflow-y: auto;
+            overscroll-behavior: contain;
         }
 
         .modal-image {
+            display: block;
             width: 100%;
+            height: auto;
+            max-height: 55vh;
+            object-fit: contain;
             border-radius: 12px;
-            margin-bottom: 2rem;
+            margin-bottom: 1rem;
             border: 1px solid var(--border-color);
         }
 
@@ -1733,12 +1761,6 @@
                 flex: 0 0 auto;
             }
 
-            .modal-content {
-                padding: 1.5rem;
-                margin: 10px;
-                max-height: 85vh;
-            }
-
             .modal-title {
                 font-size: 1.5rem;
             }
@@ -1821,9 +1843,11 @@
             }
         }
 
-        /* HIDDEN CLASS */
-        .hidden {
-            display: none !important;
+        @media (prefers-reduced-motion: reduce) {
+            .project-card, .project-image, .filter-btn {
+                transition: none;
+                transform: none !important;
+            }
         }
     </style>
 
@@ -2031,7 +2055,7 @@
     <!-- FILTER SECTION -->
     <section class="filter-section">
         <div class="container">
-            <div class="filter-buttons">
+            <div class="filter-buttons" role="group" aria-label="Filter projects">
                 <button class="filter-btn active" data-filter="all">All Projects</button>
                 <button class="filter-btn" data-filter="home-theater">Home Theater</button>
                 <button class="filter-btn" data-filter="automation">Smart Automation</button>
@@ -2059,7 +2083,7 @@
                 </div>
                 <div class="project-info">
                     <span class="project-category">Home Theater</span>
-                    <h3 class="project-title">Cityscape Home Theater</h3>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Cityscape Home Theater</button></h3>
                     <p class="project-description">Home theater with tower speakers, ambient RGB lighting, custom lighting control, and 4K projection.</p>
                 </div>
             </div>
@@ -2074,7 +2098,7 @@
                 </div>
                 <div class="project-info">
                     <span class="project-category">Home Theater</span>
-                    <h3 class="project-title">Basement Home Theater</h3>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Basement Home Theater</button></h3>
                     <p class="project-description">Dedicated cinema room with stadium seating, 4K laser projector, custom acoustic treatment, and immersive surround sound system.</p>
                 </div>
             </div>
@@ -2089,7 +2113,7 @@
                 </div>
                 <div class="project-info">
                     <span class="project-category">Home Theater</span>
-                    <h3 class="project-title">Contemporary Media Hub</h3>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Contemporary Media Hub</button></h3>
                     <p class="project-description">Clean, modern installation with Apple TV integration, hidden cable management, and entertainment that is simple to use.</p>
                 </div>
             </div>
@@ -2104,7 +2128,7 @@
                 </div>
                 <div class="project-info">
                     <span class="project-category">Gaming Room</span>
-                    <h3 class="project-title">Clean Gaming Setup</h3>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Clean Gaming Setup</button></h3>
                     <p class="project-description">Wall-mounted 4K display with a custom PC gaming rig, RGB lighting, and cable management that keeps the room clean.</p>
                 </div>
             </div>
@@ -2119,7 +2143,7 @@
                 </div>
                 <div class="project-info">
                     <span class="project-category">Home Theater</span>
-                    <h3 class="project-title">Custom Theater Build</h3>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Custom Theater Build</button></h3>
                     <p class="project-description">Custom theater risers, acoustic panels, arcade machine integration, and a full home theater system installation.</p>
                 </div>
             </div>
@@ -2134,7 +2158,7 @@
                 </div>
                 <div class="project-info">
                     <span class="project-category">Outdoor Entertainment</span>
-                    <h3 class="project-title">KEF Outdoor Audio</h3>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">KEF Outdoor Audio</button></h3>
                     <p class="project-description">KEF outdoor speaker installation with weather-resistant design and clear, balanced sound for outdoor living spaces.</p>
                 </div>
             </div>
@@ -2144,13 +2168,13 @@
                 <div class="project-image-wrapper">
                     <picture>
                         <source srcset="../Video/project-showcases/control4-neo-remote.webp" type="image/webp">
-                        <img src="../Video/project-showcases/control4-neo-remote.jpg" alt="Control4 Neo Remote" class="project-image" loading="lazy" width="1200" height="800">
+                        <img src="../Video/project-showcases/control4-neo-remote.jpg" alt="Control4 Neeo remote in its charging base showing bedroom controls" class="project-image" loading="lazy" width="1200" height="800">
                     </picture>
                 </div>
                 <div class="project-info">
                     <span class="project-category">Smart Automation</span>
-                    <h3 class="project-title">Control4 Neo Integration</h3>
-                    <p class="project-description">Control4 Neo remote system programmed for simple control of lights, climate, entertainment, and security.</p>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Control4 Neeo Remote</button></h3>
+                    <p class="project-description">A bedroom remote with TV, music, lighting and temperature controls on one screen.</p>
                 </div>
             </div>
 
@@ -2159,13 +2183,13 @@
                 <div class="project-image-wrapper">
                     <picture>
                         <source srcset="../Video/project-showcases/control4-remote.webp" type="image/webp">
-                        <img src="../Video/project-showcases/control4-remote.jpg" alt="Control4 Remote Control" class="project-image" loading="lazy" width="1200" height="800">
+                        <img src="../Video/project-showcases/control4-remote.jpg" alt="Control4 Halo remote showing the Listen menu above its physical buttons" class="project-image" loading="lazy" width="1200" height="800">
                     </picture>
                 </div>
                 <div class="project-info">
                     <span class="project-category">Smart Automation</span>
-                    <h3 class="project-title">Control4 Remote Control</h3>
-                    <p class="project-description">Control4 remote programmed for entertainment, lighting, shades, HVAC, and security from one device.</p>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Control4 Halo Remote</button></h3>
+                    <p class="project-description">Dedicated Watch and Listen buttons make it easy to switch from TV to music.</p>
                 </div>
             </div>
 
@@ -2174,13 +2198,13 @@
                 <div class="project-image-wrapper">
                     <picture>
                         <source srcset="../Video/project-showcases/qdjkpm-1jankw-dh79xv_edited.webp" type="image/webp">
-                        <img src="../Video/project-showcases/qdjkpm-1jankw-dh79xv_edited.jpg" alt="Smart Thermostat Installation" class="project-image" loading="lazy" width="1200" height="800">
+                        <img src="../Video/project-showcases/qdjkpm-1jankw-dh79xv_edited.jpg" alt="Wall touchscreen showing the thermostat at 72 degrees and a Schedule tab" class="project-image" loading="lazy" width="1200" height="800">
                     </picture>
                 </div>
                 <div class="project-info">
                     <span class="project-category">Smart Automation</span>
-                    <h3 class="project-title">Smart Climate Control</h3>
-                    <p class="project-description">Integrated smart thermostat with touch control, scheduling, and remote access for optimal comfort and energy efficiency.</p>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Smart Climate Control</button></h3>
+                    <p class="project-description">A wall touchscreen puts the temperature and thermostat schedule within reach in the living room.</p>
                 </div>
             </div>
 
@@ -2194,7 +2218,7 @@
                 </div>
                 <div class="project-info">
                     <span class="project-category">Outdoor Entertainment</span>
-                    <h3 class="project-title">Garden Audio System</h3>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Garden Audio System</button></h3>
                     <p class="project-description">Discreet outdoor speaker installation that blends into the landscaping and brings clear audio outside.</p>
                 </div>
             </div>
@@ -2209,7 +2233,7 @@
                 </div>
                 <div class="project-info">
                     <span class="project-category">Outdoor Entertainment</span>
-                    <h3 class="project-title">Outdoor TV & Surround System</h3>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Outdoor TV & Surround System</button></h3>
                     <p class="project-description">Outdoor entertainment installation with weatherproof TV, speakers, clean mounting, and whole-home control.</p>
                 </div>
             </div>
@@ -2224,7 +2248,7 @@
                 </div>
                 <div class="project-info">
                     <span class="project-category">Home Theater</span>
-                    <h3 class="project-title">Streamlined Entertainment Lounge</h3>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Streamlined Entertainment Lounge</button></h3>
                     <p class="project-description">Modern entertainment space with an integrated display, clean audio setup, and a room that still feels like home.</p>
                 </div>
             </div>
@@ -2236,7 +2260,7 @@
                 </div>
                 <div class="project-info">
                     <span class="project-category">Gaming Room</span>
-                    <h3 class="project-title">Triple Play Sports Corner</h3>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Triple Play Sports Corner</button></h3>
                     <p class="project-description">Sports and gaming setup with multiple displays, console integration, and directional audio for switching between game day and gaming.</p>
                 </div>
             </div>
@@ -2251,7 +2275,7 @@
                 </div>
                 <div class="project-info">
                     <span class="project-category">Home Theater</span>
-                    <h3 class="project-title">URC Family Media Room</h3>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">URC Family Media Room</button></h3>
                     <p class="project-description">Family-friendly media room with URC control, clean AV equipment, and comfortable seating for everyday entertainment and movie nights.</p>
                 </div>
             </div>
@@ -2261,13 +2285,13 @@
                 <div class="project-image-wrapper">
                     <picture>
                         <source srcset="../Video/project-showcases/fire-edge-screen-and-projector-and-martinlogan.webp" type="image/webp">
-                        <img src="../Video/project-showcases/fire-edge-screen-and-projector-and-martinlogan.jpg" alt="Fire Edge Screen with Projector and MartinLogan Speakers" class="project-image" loading="lazy" width="1200" height="800">
+                        <img src="../Video/project-showcases/fire-edge-screen-and-projector-and-martinlogan.jpg" alt="Projection screen with blue backlighting flanked by MartinLogan speakers" class="project-image" loading="lazy" width="1200" height="800">
                     </picture>
                 </div>
                 <div class="project-info">
                     <span class="project-category">Home Theater</span>
-                    <h3 class="project-title">Fire Edge Theater</h3>
-                    <p class="project-description">Home theater with a fire edge projection screen, 4K laser projector, and MartinLogan speakers for clear sound and immersive viewing.</p>
+                    <h3 class="project-title"><button type="button" class="project-open" aria-haspopup="dialog" aria-controls="projectModal">Backlit Home Theater</button></h3>
+                    <p class="project-description">A backlit projection screen, 4K laser projector and MartinLogan speakers anchor this theater.</p>
                 </div>
             </div>
 
@@ -2277,14 +2301,19 @@
     </main>
 
     <!-- MODAL -->
-    <div class="modal" id="projectModal">
+    <dialog class="modal" id="projectModal" aria-labelledby="modalTitle">
+        <div class="modal-controls">
+            <button type="button" id="modalPrevious" aria-label="Previous project">←</button>
+            <span id="modalPosition"></span>
+            <button type="button" id="modalNext" aria-label="Next project">→</button>
+            <button type="button" class="modal-close" id="modalClose" aria-label="Close project" autofocus>×</button>
+        </div>
         <div class="modal-content">
-            <button class="modal-close" id="modalClose">×</button>
             <img src="/Video/project-showcases/fire-edge-screen-and-projector-and-martinlogan.webp" alt="Project image" class="modal-image" id="modalImage" width="1200" height="800">
-            <h2 class="modal-title" id="modalTitle"></h2>
+            <h2 class="modal-title" id="modalTitle" aria-live="polite"></h2>
             <p class="modal-description" id="modalDescription"></p>
         </div>
-    </div>
+    </dialog>
 
     <!-- FOOTER - EXACT COPY -->
     <footer class="prestige-footer" id="main-footer">
@@ -2555,212 +2584,109 @@
                 });
             });
 
-            // Project Filtering
+            // Project Filtering: the selected set determines every navigation path.
             const filterBtns = document.querySelectorAll('.filter-btn');
-            const projectCards = document.querySelectorAll('.project-card');
-
-        if (filterBtns.length > 0 && projectCards.length > 0) {
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    filterBtns.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    const filter = btn.dataset.filter;
-                    projectCards.forEach(card => {
-                        if (filter === 'all' || card.dataset.category === filter) {
-                            card.classList.remove('hidden');
-                        } else {
-                            card.classList.add('hidden');
-                        }
-                    });
+            const projectCards = Array.from(document.querySelectorAll('.project-card'));
+            let visibleCards = projectCards;
+            function filterProjects(selected) {
+                filterBtns.forEach(button => {
+                    button.classList.toggle('active', button === selected);
+                    button.setAttribute('aria-pressed', String(button === selected));
                 });
-            });
-        }
+                const filter = selected.dataset.filter;
+                projectCards.forEach(card => {
+                    card.hidden = filter !== 'all' && card.dataset.category !== filter;
+                });
+                visibleCards = projectCards.filter(card => !card.hidden);
+            }
 
-            // Modal Functionality
+            filterBtns.forEach(button => button.addEventListener('click', () => filterProjects(button)));
+            filterProjects(document.querySelector('.filter-btn.active'));
+
             const modal = document.getElementById('projectModal');
-            const modalClose = document.getElementById('modalClose');
             const modalImage = document.getElementById('modalImage');
             const modalTitle = document.getElementById('modalTitle');
             const modalDescription = document.getElementById('modalDescription');
+            const modalPosition = document.getElementById('modalPosition');
+            const modalContent = modal.querySelector('.modal-content');
+            const descriptions = {
+                'cityscape': 'This home theater installation includes tower speakers, center channel, subwoofer, RGB LED lighting, Control4 audio/video control, a 4K projection system, and a 120-inch motorized screen. Acoustic treatment helps the room sound balanced and comfortable for movie nights.',
+                'basement': 'A dedicated cinema room with custom seating for 6 people, 4K laser projector, 150-inch screen, Dolby Atmos surround sound, in-ceiling speakers, acoustic panels, dimming scenes, and Control4 integration. The room is built for movie nights without complicated controls.',
+                'contemporary': 'Clean and minimalist installation with a wall-mounted 65-inch 4K display, hidden cable management, Apple TV 4K, soundbar audio, and smart home integration with lighting and climate control. The technology blends into the room instead of taking it over.',
+                'gaming': 'Gaming room installation with a wall-mounted 75-inch display, 120Hz support, custom gaming PC, clean cable management, LED bias lighting, and dedicated gaming audio. Built for strong performance without a messy room.',
+                'riser': 'Basement theater build with custom risers, integrated carpet, acoustic treatment, surround sound, arcade machine power management, pool table lighting, and multi-zone audio control. The goal was a clean entertainment space that works for family and guests.',
+                'kef-outdoor': 'Outdoor audio installation using KEF weather-resistant speakers, clean mounting, cable protection, whole-home audio integration, and zone control for outdoor areas. Built for music outside without visible clutter.',
+                'control4-neo': 'The Neeo rests on its charging base. Its touchscreen brings the room’s TV, music, lighting and climate controls together, with physical buttons for volume and channels.',
+                'control4-remote': 'The Halo shows music choices on the display. Dedicated Watch and Listen buttons switch between video and music, and the volume and playback controls are easy to find by touch.',
+                'thermostat': 'The wall touchscreen shows the current temperature alongside controls for cooling and air circulation. The Schedule tab lets the homeowner review the thermostat schedule right in the room.',
+                'outdoor-garden': 'Outdoor audio solution with discreet landscape speakers, weather-ready equipment, and multi-zone control. Designed for outdoor dining, gatherings, and everyday use in the yard.',
+                'outdoor-tv': 'Outdoor entertainment installation with weatherproof 4K TV, weather-resistant speakers, clean mounting, cable management, and whole-home control. Built for sports, outdoor dining, and family gatherings.',
+                'streamlined': 'Modern entertainment space with a wall-mounted 4K display, clean audio setup, cable management, and one-touch control of lighting, audio, and video. The room stays comfortable and easy to use.',
+                'triple-play': 'Multi-screen sports and gaming setup with large-format displays, game console integration, low-latency mode, directional audio, and smart home control for switching between entertainment modes.',
+                'urc-family': 'Family media room with URC automation, 4K display, surround sound, comfortable seating, simple remote control, and lighting/climate integration. Built so every family member can use the system.',
+                'fire-edge-martinlogan': 'Blue backlighting frames the projection screen. MartinLogan speakers stand on either side, with the electronics in a low cabinet below the screen.'
+            };
 
-            // Only proceed if modal elements exist
-            if (modal && modalClose && modalImage && modalTitle && modalDescription && projectCards.length > 0) {
-
-                const projectDetails = {
-            'cityscape': {
-                title: 'Cityscape Home Theater',
-                description: 'This home theater installation includes tower speakers, center channel, subwoofer, RGB LED lighting, Control4 audio/video control, a 4K projection system, and a 120-inch motorized screen. Acoustic treatment helps the room sound balanced and comfortable for movie nights.'
-            },
-            'basement': {
-                title: 'Basement Home Theater',
-                description: 'A dedicated cinema room with custom seating for 6 people, 4K laser projector, 150-inch screen, Dolby Atmos surround sound, in-ceiling speakers, acoustic panels, dimming scenes, and Control4 integration. The room is built for movie nights without complicated controls.'
-            },
-            'contemporary': {
-                title: 'Contemporary Media Hub',
-                description: 'Clean and minimalist installation with a wall-mounted 65-inch 4K display, hidden cable management, Apple TV 4K, soundbar audio, and smart home integration with lighting and climate control. The technology blends into the room instead of taking it over.'
-            },
-            'gaming': {
-                title: 'Clean Gaming Setup',
-                description: 'Gaming room installation with a wall-mounted 75-inch display, 120Hz support, custom gaming PC, clean cable management, LED bias lighting, and dedicated gaming audio. Built for strong performance without a messy room.'
-            },
-            'riser': {
-                title: 'Custom Theater Build',
-                description: 'Basement theater build with custom risers, integrated carpet, acoustic treatment, surround sound, arcade machine power management, pool table lighting, and multi-zone audio control. The goal was a clean entertainment space that works for family and guests.'
-            },
-            'kef-outdoor': {
-                title: 'KEF Outdoor Audio System',
-                description: 'Outdoor audio installation using KEF weather-resistant speakers, clean mounting, cable protection, whole-home audio integration, and zone control for outdoor areas. Built for music outside without visible clutter.'
-            },
-            'control4-neo': {
-                title: 'Control4 Neo Smart Home System',
-                description: 'Control4 Neo system programmed around the way the home is used. The touchscreen remote controls lighting scenes, climate, entertainment, cameras, and locks from one place so the system feels simple.'
-            },
-            'control4-remote': {
-                title: 'Control4 Remote Control',
-                description: 'Control4 remote system with custom programming for entertainment, lighting, shades, HVAC, and security. The goal is one reliable control point instead of scattered remotes and apps.'
-            },
-            'thermostat': {
-                title: 'Smart Climate Control Integration',
-                description: 'Modern smart thermostat installation integrated with whole-home automation system. Features include touchscreen control interface, room-by-room temperature management, automated scheduling for energy savings, remote access via smartphone app, and integration with voice assistants. The clean, flush-mounted installation complements any interior design while providing advanced climate control capabilities.'
-            },
-            'outdoor-garden': {
-                title: 'Garden Audio System',
-                description: 'Outdoor audio solution with discreet landscape speakers, weather-ready equipment, and multi-zone control. Designed for outdoor dining, gatherings, and everyday use in the yard.'
-            },
-            'outdoor-tv': {
-                title: 'Outdoor TV & Surround System',
-                description: 'Outdoor entertainment installation with weatherproof 4K TV, weather-resistant speakers, clean mounting, cable management, and whole-home control. Built for sports, outdoor dining, and family gatherings.'
-            },
-            'streamlined': {
-                title: 'Streamlined Entertainment Lounge',
-                description: 'Modern entertainment space with a wall-mounted 4K display, clean audio setup, cable management, and one-touch control of lighting, audio, and video. The room stays comfortable and easy to use.'
-            },
-            'triple-play': {
-                title: 'Triple Play Sports Corner',
-                description: 'Multi-screen sports and gaming setup with large-format displays, game console integration, low-latency mode, directional audio, and smart home control for switching between entertainment modes.'
-            },
-            'urc-family': {
-                title: 'URC Family Media Room',
-                description: 'Family media room with URC automation, 4K display, surround sound, comfortable seating, simple remote control, and lighting/climate integration. Built so every family member can use the system.'
-            },
-            'fire-edge-martinlogan': {
-                title: 'Fire Edge Theater',
-                description: 'Home theater installation with a fire edge projection screen, 4K laser projector, MartinLogan speakers, acoustic treatment, and room calibration. Built for a clean picture, clear sound, and controls that are easy to use.'
+            let index = 0;
+            let opener;
+            let previousOverflow;
+            function showProject(nextIndex) {
+                index = (nextIndex + visibleCards.length) % visibleCards.length;
+                const card = visibleCards[index];
+                const image = card.querySelector('.project-image');
+                modalImage.src = image.currentSrc || image.src;
+                modalImage.alt = image.alt;
+                modalTitle.textContent = card.querySelector('.project-title').textContent;
+                modalDescription.textContent = descriptions[card.dataset.id];
+                modalPosition.textContent = (index + 1) + ' of ' + visibleCards.length;
+                modalContent.scrollTop = 0;
             }
-        };
 
             projectCards.forEach(card => {
-                card.addEventListener('click', () => {
-                    const projectId = card.dataset.id;
-                    const project = projectDetails[projectId];
-                    const imageSrc = card.querySelector('.project-image').src;
-
-                    modalImage.src = imageSrc;
-                    modalImage.alt = project.title || 'Project image';
-                    modalTitle.textContent = project.title;
-                    modalDescription.textContent = project.description;
-                    modal.classList.add('active');
+                const trigger = card.querySelector('.project-open');
+                trigger.addEventListener('click', () => {
+                    opener = trigger;
+                    showProject(visibleCards.indexOf(card));
+                    previousOverflow = document.body.style.overflow;
+                    modal.showModal();
                     document.body.style.overflow = 'hidden';
                 });
             });
 
-            modalClose.addEventListener('click', () => {
-                modal.classList.remove('active');
-                document.body.style.overflow = 'auto';
+            document.getElementById('modalClose').addEventListener('click', () => modal.close());
+            modal.addEventListener('click', event => {
+                if (event.target === modal) modal.close();
+            });
+            // Native dialog handles Escape, focus containment and the modal backdrop.
+            modal.addEventListener('close', () => {
+                document.body.style.overflow = previousOverflow;
+                opener.focus({ preventScroll: true });
             });
 
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) {
-                    modal.classList.remove('active');
-                    document.body.style.overflow = 'auto';
-                }
+            document.getElementById('modalPrevious').addEventListener('click', () => showProject(index - 1));
+            document.getElementById('modalNext').addEventListener('click', () => showProject(index + 1));
+            modal.addEventListener('keydown', event => {
+                if (event.altKey || event.ctrlKey || event.metaKey) return;
+                if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                event.preventDefault();
+                showProject(index + (event.key === 'ArrowLeft' ? -1 : 1));
             });
 
-            // Mobile swipe gestures for gallery navigation
-            let touchStartX = 0;
-            let touchEndX = 0;
-            const projectIds = Object.keys(projectDetails);
-            let currentProjectIndex = 0;
-
-            modal.addEventListener('touchstart', (e) => {
-                touchStartX = e.changedTouches[0].screenX;
+            // Leave vertical scrolling and pinch-to-zoom alone.
+            let swipeStart;
+            modal.addEventListener('touchstart', event => {
+                swipeStart = event.touches.length === 1 ? event.touches[0] : null;
             }, { passive: true });
-
-            modal.addEventListener('touchend', (e) => {
-                touchEndX = e.changedTouches[0].screenX;
-                handleSwipe();
+            modal.addEventListener('touchcancel', () => { swipeStart = null; });
+            modal.addEventListener('touchend', event => {
+                if (!swipeStart) return;
+                const dx = event.changedTouches[0].clientX - swipeStart.clientX;
+                const dy = event.changedTouches[0].clientY - swipeStart.clientY;
+                swipeStart = null;
+                if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+                    showProject(index + (dx > 0 ? -1 : 1));
+                }
             }, { passive: true });
-
-            function handleSwipe() {
-                const swipeThreshold = 50;
-                const deltaX = touchEndX - touchStartX;
-
-                if (Math.abs(deltaX) > swipeThreshold) {
-                    const currentCard = document.querySelector(`[data-id="${projectIds[currentProjectIndex]}"]`);
-                    if (!currentCard) return;
-
-                    if (deltaX > 0) {
-                        // Swipe right - previous project
-                        currentProjectIndex = (currentProjectIndex - 1 + projectIds.length) % projectIds.length;
-                    } else {
-                        // Swipe left - next project
-                        currentProjectIndex = (currentProjectIndex + 1) % projectIds.length;
-                    }
-
-                    const newProjectId = projectIds[currentProjectIndex];
-                    const newProject = projectDetails[newProjectId];
-                    const newCard = document.querySelector(`[data-id="${newProjectId}"]`);
-
-                    if (newCard && newProject) {
-                        const imageSrc = newCard.querySelector('.project-image').src;
-                        modalImage.src = imageSrc;
-                        modalTitle.textContent = newProject.title;
-                        modalDescription.textContent = newProject.description;
-                    }
-                }
-            }
-
-            // Update current index when opening modal
-            projectCards.forEach((card, index) => {
-                card.addEventListener('click', () => {
-                    currentProjectIndex = projectIds.indexOf(card.dataset.id);
-                });
-            });
-
-            // Keyboard navigation for accessibility
-            document.addEventListener('keydown', (e) => {
-                if (!modal.classList.contains('active')) return;
-
-                if (e.key === 'ArrowLeft') {
-                    currentProjectIndex = (currentProjectIndex - 1 + projectIds.length) % projectIds.length;
-                    const newProjectId = projectIds[currentProjectIndex];
-                    const newProject = projectDetails[newProjectId];
-                    const newCard = document.querySelector(`[data-id="${newProjectId}"]`);
-
-                    if (newCard && newProject) {
-                        const imageSrc = newCard.querySelector('.project-image').src;
-                        modalImage.src = imageSrc;
-                        modalTitle.textContent = newProject.title;
-                        modalDescription.textContent = newProject.description;
-                    }
-                } else if (e.key === 'ArrowRight') {
-                    currentProjectIndex = (currentProjectIndex + 1) % projectIds.length;
-                    const newProjectId = projectIds[currentProjectIndex];
-                    const newProject = projectDetails[newProjectId];
-                    const newCard = document.querySelector(`[data-id="${newProjectId}"]`);
-
-                    if (newCard && newProject) {
-                        const imageSrc = newCard.querySelector('.project-image').src;
-                        modalImage.src = imageSrc;
-                        modalTitle.textContent = newProject.title;
-                        modalDescription.textContent = newProject.description;
-                    }
-                } else if (e.key === 'Escape') {
-                    modal.classList.remove('active');
-                    document.body.style.overflow = 'auto';
-                }
-            });
-            }
         });
     </script>
 </body>
