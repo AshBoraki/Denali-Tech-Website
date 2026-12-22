@@ -11,6 +11,9 @@ const slugs = (posts, query) => search(posts, query).map(post => post.slug);
 
 const intendedArticles = [
   ['new router', 'control4-after-new-router-internet-provider'],
+  ['new TV', 'control4-tv-replacement'],
+  ['Control4 remote not working after new TV', 'control4-tv-replacement'],
+  ['Control4 TV no signal', 'control4-tv-replacement'],
   ['halo touch', 'control4-halo-touch-review'],
   ['home theater', 'home-theater-installation-guide'],
   ['outdoor speakers', 'outdoor-tv-audio-chicago-guide'],

@@ -1,6 +1,31 @@
 {
   "posts": [
     {
+      "id": "control4-tv-replacement",
+      "title": "I replaced my TV. Does Control4 need to be reprogrammed?",
+      "slug": "control4-tv-replacement",
+      "url": "/blogs/control4-tv-replacement/",
+      "excerpt": "New TV showing “No signal” or leaving you with two remotes? Check the input, sound and volume before you replace the remote or schedule service.",
+      "category": "Troubleshooting",
+      "tags": [
+        "Control4",
+        "New TV",
+        "TV replacement",
+        "After replacing a TV",
+        "Remote not working",
+        "HDMI input",
+        "No signal",
+        "Volume control",
+        "Reprogramming"
+      ],
+      "author": "Denali Tech",
+      "publishedDate": "2026-12-22",
+      "updatedDate": "2026-12-22",
+      "readingTime": 3,
+      "featured": false,
+      "heroImage": "/Video/Blogs%20imge/Control4%20Remote%20Reviews/control4-halo-touch-room-official.webp"
+    },
+    {
       "id": "control4-smart-thermostat-guide",
       "title": "New Control4 Smart Thermostat: First Look and Upgrade Guide",
       "slug": "control4-smart-thermostat-guide",

@@ -51,6 +51,26 @@ test('the pricing card and social snippets describe costs by scope without promi
   }
 });
 
+test('published guides have one sitemap URL, and feed links point to catalog articles', () => {
+  const read = path => fs.readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+  const { posts } = JSON.parse(read('blogs/blog-data.json'));
+  const urls = posts.map(post => 'https://denalitechs.com' + post.url);
+  const sitemap = [...read('sitemap.xml').matchAll(/<loc>(https:\/\/denalitechs\.com\/blogs\/[^<]+)<\/loc>/g)];
+  assert.equal(new Set(urls).size, urls.length);
+  assert.deepEqual(sitemap.map(match => match[1]).sort(), urls.slice().sort());
+
+  // RSS is a subset of the catalog. Each item must have a unique, canonical destination.
+  const items = [...read('blogs/rss.xml').matchAll(/<item>([\s\S]*?)<\/item>/g)];
+  const links = items.map(([, item]) => {
+    const link = item.match(/<link>([^<]+)<\/link>/)?.[1];
+    assert.ok(urls.includes(link), link);
+    assert.ok(item.includes('<guid>' + link + '</guid>'), link);
+    return link;
+  });
+  assert.ok(links.length > 0);
+  assert.equal(new Set(links).size, links.length);
+});
+
 test('blog skip link targets the current-page focusable main landmark', () => {
   const hub = fs.readFileSync(new URL('../../blogs/index.html', import.meta.url), 'utf8');
   assert.match(hub, /<a href="#main-content" class="skip-link">/);
