@@ -5,6 +5,27 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 
+test('outdoor guide keeps the three original photos and supplies smaller responsive variants', () => {
+  const html = read('blogs/outdoor-tv-audio-chicago-guide/index.html');
+  const photos = [...html.matchAll(/<img\b[^>]*\bsrcset="([^"]+)"[^>]*>/g)];
+  assert.equal(photos.length, 3);
+  for (const [index, [tag, srcset]] of photos.entries()) {
+    const src = tag.match(/\bsrc="([^"]+)"/)[1];
+    const width = Number(tag.match(/\bwidth="(\d+)"/)[1]);
+    const size = url => fs.statSync(path.join(root, decodeURIComponent(url))).size;
+    assert.match(tag, /sizes="[^"]+vw/);
+    assert.match(tag, /alt="[^"]+"/);
+    assert.match(tag, index === 0 ? /loading="eager"/ : /loading="lazy"/);
+    const choices = srcset.split(/,\s*/);
+    assert.equal(choices.pop(), src + ' ' + width + 'w');
+    assert.ok(choices.length >= 2);
+    for (const candidate of choices) {
+      const [, file, w] = candidate.match(/^(\S+) (\d+)w$/);
+      assert.ok(Number(w) < width && size(file) < size(src), candidate);
+    }
+  }
+});
+
 test('keyboard-accessible FAQ answers and search metadata agree', () => {
   const html = read('faq.html');
   const markup = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
