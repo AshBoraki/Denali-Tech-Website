@@ -1,0 +1,36 @@
+{
+  "reviewed": "2026-12-23",
+  "notes": "Manufacturer product photography from Snap One by ADI. Full frame WebP for the web, no upscaling. Source record, not a license grant.",
+  "assets": [
+    {
+      "file": "ds3-touch-nickel.webp",
+      "model": "C4-DS3VK-2TSFM-BN",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/access-control/c4-ds3vk-2tsfm-bn",
+      "sourceFile": "https://www.snapav.com//dx/api/dam/v1/collections/87a2747e-d28b-42f5-bbae-4332be688d03/items/e8c4df59-aa9b-44fd-844c-00d7d7ffe0c8/renditions/d508f291-6e8e-474c-9c2c-3576aec46c74?binary=true"
+    },
+    {
+      "file": "ds3-keypad-black.webp",
+      "model": "C4-DS3VK-2KPFM-BL",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/access-control/c4-ds3vk-2kpfm-bl",
+      "sourceFile": "https://www.snapav.com//dx/api/dam/v1/collections/d7c0fac8-e847-41be-9428-c93839d56b2e/items/856f5b3e-ebb6-4bbc-b239-fc9698de7f24/renditions/8b43911a-868a-4d89-bec3-3cc6f0e6d4dc?binary=true"
+    },
+    {
+      "file": "ds3-display-black.webp",
+      "model": "C4-DS3VK-3TSFM-BL",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/access-control/c4-ds3vk-3tsfm-bl",
+      "sourceFile": "https://www.snapav.com//dx/api/dam/v1/collections/49077cca-71ba-4d86-b736-8031e3c28956/items/5fda18a5-00f2-4762-8a3d-853f9807803d/renditions/6fb57fb4-6bd6-42d1-8918-936c541fabe1?binary=true"
+    },
+    {
+      "file": "ds3-surface-frames.webp",
+      "model": "C4-DS3VK-2KPSM-VB",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/c4-ds3vk-2kpsm-vb",
+      "sourceFile": "https://www.snapav.com//dx/api/dam/v1/collections/d7c0fac8-e847-41be-9428-c93839d56b2e/items/0b98bb28-cfd3-4caf-bed6-92d17b60ad8c/renditions/0ee901ba-47e0-4f54-8ed4-ae63ccc76ab1?binary=true"
+    },
+    {
+      "file": "ds2-mini-brick.webp",
+      "model": "C4-DS2MINI-BN",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/c4-ds2mini-bn",
+      "sourceFile": "https://www.snapav.com/wcsstore/ExtendedSitesCatalogAssetStore/attachments/images/C4/zoom/C4-DS2MINI-BN-4C.png"
+    }
+  ]
+}

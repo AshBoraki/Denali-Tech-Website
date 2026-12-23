@@ -1,0 +1,18 @@
+{
+  "reviewed": "2026-12-23",
+  "notes": "Manufacturer product photography from Snap One by ADI. Full frame WebP for the web, no upscaling. Source record, not a license grant.",
+  "assets": [
+    {
+      "file": "speaker-on-stake.webp",
+      "model": "ES-SS-STAKE",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/es-ss-stake",
+      "sourceFile": "https://www.snapav.com//dx/api/dam/v1/collections/8784ea3c-2013-4e35-bc58-a7e0fff4b6fd/items/5a209d9e-13d3-4dab-960e-86beca724479/renditions/d797c4dc-7ed7-4a5b-a1ed-75d95dddab3b?binary=true"
+    },
+    {
+      "file": "ss6-side.webp",
+      "model": "ES-SS6",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/es-ss6",
+      "sourceFile": "https://www.snapav.com//dx/api/dam/v1/collections/8784ea3c-2013-4e35-bc58-a7e0fff4b6fd/items/3d210062-b3fc-4ff3-847e-aea9f9458355/renditions/ba4b1dff-0ba2-4ea0-a127-a4ae951bb5a7?binary=true"
+    }
+  ]
+}

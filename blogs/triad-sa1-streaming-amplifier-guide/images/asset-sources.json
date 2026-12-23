@@ -1,0 +1,30 @@
+{
+  "reviewed": "2026-12-23",
+  "notes": "Manufacturer product photography from Snap One by ADI. Full frame WebP for the web, no upscaling. Source record, not a license grant.",
+  "assets": [
+    {
+      "file": "sa1-upright.webp",
+      "model": "TS-SA1-200",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/ts-sa1-200",
+      "sourceFile": "https://www.snapav.com/wcsstore/ExtendedSitesCatalogAssetStore/description/images/Amplifiers/HDMI-SA1.png"
+    },
+    {
+      "file": "sa1-back.webp",
+      "model": "TS-SA1-200",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/ts-sa1-200",
+      "sourceFile": "https://www.snapav.com/wcsstore/ExtendedSitesCatalogAssetStore/attachments/images/Amplifiers/zoom/TS-SA1-200_05-Back-Z.jpg"
+    },
+    {
+      "file": "sa1-angle.webp",
+      "model": "TS-SA1-200",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/ts-sa1-200",
+      "sourceFile": "https://www.snapav.com/wcsstore/ExtendedSitesCatalogAssetStore/attachments/images/Amplifiers/zoom/TS-SA1-200_01_Demi-Left-Z.jpg"
+    },
+    {
+      "file": "sa1-tv.webp",
+      "model": "TS-SA1-200",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/ts-sa1-200",
+      "sourceFile": "https://www.snapav.com/wcsstore/ExtendedSitesCatalogAssetStore/description/images/Amplifiers/Power%20Streaming%20Amplification.png"
+    }
+  ]
+}

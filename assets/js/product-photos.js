@@ -74,14 +74,15 @@
     dialog.querySelector('.pv-count').textContent = count;
     dialog.querySelector('.pv-nav p').textContent = item.label;
     const filename = new URL(item.url).pathname.split('/').pop();
-    stage.classList.toggle('pv-tabletop', filename.startsWith('control4-t4-tabletop-'));
+    stage.classList.toggle('pv-upright', !!item.preview.closest('figure.upright'));
+    stage.classList.toggle('pv-tabletop', filename.startsWith('control4-t4-tabletop-') || !!item.preview.closest('figure.tabletop'));
     // These square catalog files have transparent space above and below the unit.
     stage.style.setProperty('--pv-inset', {
       't5-11-black-front.webp': '17%',
       't5-11-black-rear.webp': '17%',
       't5-11-black-angle.webp': '9%',
       't5-8-white-angle.webp': '9%'
-    }[filename] || '0%');
+    }[filename] || (item.preview.closest('figure.wide') ? '30%' : '0%'));
     frame.alt = item.label;
     frame.src = item.url;
     setZoom(false);

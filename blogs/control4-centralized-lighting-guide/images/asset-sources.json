@@ -1,0 +1,18 @@
+{
+  "reviewed": "2026-12-23",
+  "notes": "Manufacturer product photography from Snap One by ADI. Full frame WebP for the web, no upscaling. Source record, not a license grant.",
+  "assets": [
+    {
+      "file": "control4-panel.webp",
+      "model": "C4-DIN-2PAN",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/C4-DIN-PAN-A",
+      "sourceFile": "https://www.snapav.com/wcsstore/ExtendedSitesCatalogAssetStore/attachments/images/C4/zoom/C4-DIN-2PAN-1C.png"
+    },
+    {
+      "file": "lighting-dimmer.webp",
+      "model": "C4-DIN-8APD-E",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/centralized-lighting/c4-din-8apd-e",
+      "sourceFile": "https://www.snapav.com/wcsstore/ExtendedSitesCatalogAssetStore/attachments/images/C4/zoom/C4-DIN-8APD-E-1C.png"
+    }
+  ]
+}

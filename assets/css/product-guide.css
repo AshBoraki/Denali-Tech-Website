@@ -43,6 +43,13 @@
 .product-story .trim img { padding-inline: 3%; background: radial-gradient(ellipse at 50% 42%,#50647f,#202f44 86%); }
 .product-story .tabletop a { background: #dce5ef; padding: 5%; }
 .product-story .tabletop img { mix-blend-mode: multiply; }
+/* The SA1 catalog views have blank borders above and below the amplifier. */
+.product-story .tabletop.wide a { overflow: hidden; padding: 0 3%; }
+.product-story .tabletop.wide img { margin-block: -19%; }
+/* These tall products occupy less than half the width of their square files.
+   Use the empty sides in the viewer, keeping the full top and bottom edges. */
+.product-story .pv-stage.pv-upright:not(.pv-zoomed) img { width: 170%; left: -35%; }
+.product-story .pv-stage.pv-upright.pv-zoomed img { width: 340%; }
 .product-story .intro, .product-story .views section {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.58fr);

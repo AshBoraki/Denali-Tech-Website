@@ -10,6 +10,14 @@ const catalog = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../blogs/
 const slugs = (posts, query) => search(posts, query).map(post => post.slug);
 
 const intendedArticles = [
+  ['DS3', 'control4-ds3-door-station-guide'],
+  ['DS2 Mini', 'control4-ds3-door-station-guide'],
+  ['Triad SA1', 'triad-sa1-streaming-amplifier-guide'],
+  ['SA-1', 'triad-sa1-streaming-amplifier-guide'],
+  ['Surroundscape', 'episode-surroundscape-landscape-speaker-guide'],
+  ['ES-SS6', 'episode-surroundscape-landscape-speaker-guide'],
+  ['control4 lighting panel', 'control4-centralized-lighting-guide'],
+  ['centralized lighting', 'control4-centralized-lighting-guide'],
   ['T5', 'control4-t5-touchscreen-guide'],
   ['T5 display', 'control4-t5-touchscreen-guide'],
   ['T5 11-inch', 'control4-t5-touchscreen-guide'],
