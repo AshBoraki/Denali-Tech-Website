@@ -1,0 +1,85 @@
+/* Photo-first Control4 articles. Keep product views at their original proportions. */
+.product-story {
+  --ink: #f7f9fc;
+  --text: #d6dfeb;
+  --subtle: #b8c7db;
+  --line: #314057;
+  --accent: #ffb97c;
+  margin: 0;
+  background: #090f1a;
+  color: var(--ink);
+  font: 400 1.075rem/1.65 Inter, system-ui, sans-serif;
+}
+.product-story main {
+  width: min(1170px, 92%);
+  margin: auto;
+  padding: 24px 0 68px;
+  overflow-wrap: anywhere;
+}
+.product-story main * { box-sizing: border-box; }
+.product-story main a { color: var(--accent); text-underline-offset: .2em; }
+.product-story main a:hover { color: white; }
+.product-story main :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.product-story .crumb, .product-story .meta, .product-story figcaption {
+  font-size: .925rem;
+  color: var(--subtle);
+}
+.product-story .crumb { margin-bottom: 18px; }
+.product-story h1, .product-story h2 {
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.product-story h1 { font-size: clamp(2rem,4vw,3.5rem); margin: 0; }
+.product-story h2 { font-size: clamp(1.55rem,3vw,2.25rem); margin: 0; }
+.product-story main p { margin: .85em 0 0; color: var(--text); }
+.product-story .meta { margin-top: 1.1em; }
+.product-story main figure { margin: 0; min-width: 0; width: 100%; }
+.product-story figure img { width: 100%; height: auto; display: block; border-radius: 14px; object-fit: contain; }
+.product-story figcaption { padding: 10px 0 0; line-height: 1.5; }
+.product-story figure a { display: block; border-radius: 14px; }
+/* The square T5 files have transparent margins. Use the same framing in both sizes. */
+.product-story .trim img { padding-inline: 3%; background: radial-gradient(ellipse at 50% 42%,#50647f,#202f44 86%); }
+.product-story .tabletop a { background: #dce5ef; padding: 5%; }
+.product-story .tabletop img { mix-blend-mode: multiply; }
+.product-story .intro, .product-story .views section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.58fr);
+  align-items: center;
+  gap: clamp(18px,4vw,60px);
+  padding-block: clamp(22px,3.5vw,48px);
+}
+.product-story .intro { padding-top: 0; }
+.product-story .intro .open-photos { margin: 22px 0 0; color: var(--ink); }
+.product-story .views section { border-top: 1px solid var(--line); scroll-margin-top: 85px; }
+.product-story .views section:nth-of-type(odd) { grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr); }
+.product-story .views section:nth-of-type(odd) figure { grid-area: 1 / 1; }
+.product-story .reading { max-width: 760px; margin: 28px auto 0; }
+.product-story .reading h2 { margin-top: 1.35em; }
+.product-story .reading a { display: inline-block; padding: 8px 0; }
+.product-story .reading .inquiry {
+  font-weight: 750;
+  margin-top: 20px;
+  border-radius: 9px;
+  color: #141c28;
+  background: #ff8d3a;
+  padding: 12px 20px;
+  text-decoration: none;
+}
+.product-story .inquiry:hover { background: #ffaf6d; }
+.product-story .sources { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 36px; font-size: .95rem; }
+.product-story .sources summary { padding: 10px 0; font-weight: 650; cursor: pointer; }
+.product-story .sources ul { margin: 0; padding-left: 1.4em; }
+@media (max-width: 820px) {
+  .product-story main { padding-top: 18px; max-width: 700px; }
+  .product-story .intro, .product-story .views section, .product-story .views section:nth-of-type(odd) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product-story .intro .intro-copy { display: contents; }
+  .product-story .intro h1 { order: -2; }
+  .product-story .intro figure { order: -1; }
+  .product-story .intro p, .product-story .intro .meta, .product-story .intro .open-photos { margin: 0; }
+  .product-story .intro .open-photos { justify-self: start; }
+  .product-story .views section:nth-of-type(odd) figure { grid-area: auto; }
+}

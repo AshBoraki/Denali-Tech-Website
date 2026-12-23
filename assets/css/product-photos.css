@@ -1,0 +1,119 @@
+.photo-trigger, .photo-trigger img { cursor: zoom-in; }
+.photo-trigger:focus-visible, .open-photos:focus-visible, .photo-viewer :focus-visible {
+  outline: 3px solid #ff8a38;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #111827;
+}
+button.open-photos {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  min-height: 44px;
+  margin: 12px 0;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  color: inherit;
+  background: transparent;
+  font: 650 1rem/1.35 system-ui, sans-serif;
+  cursor: pointer;
+}
+button.open-photos:hover { background: rgb(128 140 165 / 16%); }
+html:has(dialog.photo-viewer[open]) { overflow: hidden; }
+dialog.photo-viewer[open] {
+  --pv-ink: #f4f7fb;
+  --pv-frame: #080f1e;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--pv-frame);
+  color: var(--pv-ink);
+  font: 500 1rem/1.45 system-ui, sans-serif;
+  border: none;
+  overscroll-behavior: contain;
+}
+.photo-viewer::backdrop { background: #080f1e; }
+.photo-viewer .pv-bar, .photo-viewer .pv-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px clamp(12px,3vw,44px);
+}
+.photo-viewer .pv-count { margin-right: auto; font-variant-numeric: tabular-nums; }
+.photo-viewer .pv-nav p {
+  flex: 1;
+  max-width: 72ch;
+  max-height: 22dvh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  color: var(--pv-ink);
+  text-align: center;
+  margin: 0;
+  font: inherit;
+}
+.photo-viewer button {
+  border: 1px solid #7788a0;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0 13px;
+  border-radius: 10px;
+  font: inherit;
+  background: #172438;
+  color: var(--pv-ink);
+  cursor: pointer;
+}
+.photo-viewer button:hover { background: #344866; }
+.photo-viewer .pv-nav button { font: 400 2rem/1 system-ui, sans-serif; }
+.photo-viewer .pv-stage {
+  min-width: 0;
+  min-height: 0;
+  background: radial-gradient(ellipse at 50% 40%,#32455f,#101c2e 76%);
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+.photo-viewer .pv-stage img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  display: block;
+  object-fit: contain;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  cursor: zoom-in;
+}
+.photo-viewer .pv-stage.pv-zoomed { overflow: auto; touch-action: auto; overscroll-behavior: contain; }
+.photo-viewer .pv-stage:not(.pv-zoomed) img {
+  position: relative;
+  top: calc(0% - var(--pv-inset));
+  height: calc(100% + var(--pv-inset) + var(--pv-inset));
+}
+.photo-viewer .pv-stage.pv-tabletop { background: #dce5ef; }
+.photo-viewer .pv-tabletop img { mix-blend-mode: multiply; }
+.photo-viewer .pv-zoomed img { width: 200%; height: 200%; cursor: zoom-out; }
+@media (max-width: 600px) {
+  .photo-viewer .pv-nav p { font-size: .875rem; }
+}
+@media (max-height: 510px) and (min-width: 530px) {
+  .photo-viewer .pv-bar, .photo-viewer .pv-nav { padding-block: 5px; }
+  .photo-viewer .pv-nav p { max-height: 3em; font-size: .875rem; }
+}
+/* In landscape, leave the full height of a phone for the product. */
+@media (max-height: 510px) and (min-aspect-ratio: 5/3) and (min-width: 560px) {
+  dialog.photo-viewer[open] { grid-template: minmax(0,1fr) / 98px minmax(0,1fr) 72px; }
+  .photo-viewer .pv-nav, .photo-viewer .pv-bar { padding: 6px; flex-flow: column; overflow-y: auto; }
+  .photo-viewer .pv-count { margin: 0; }
+  .photo-viewer .pv-nav p { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .photo-viewer .pv-bar button { padding: 0 8px; font-size: .9rem; }
+}

@@ -1,0 +1,42 @@
+{
+  "reviewedOn": "2026-12-23",
+  "source": "Snap One by ADI Global — Control4 catalog product zoom views. Manufacturer imagery, not Denali project photos. Source record only, not a license grant.",
+  "transformation": "Full 1700 × 1700 frames encoded as WebP (quality 93); no cropping, upscaling or generated details.",
+  "assets": [
+    {
+      "file": "t5-8-white-angle.webp",
+      "model": "C4-T5IW8-WH",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/touch-panels/c4-t5iw8-wh",
+      "sourceFile": "https://www.snapav.com//dx/api/dam/v1/collections/1be51dc2-85c9-4dd7-b7e8-2fa40bc4a223/items/be5941d2-23fc-4c20-8c7e-ce903879a343/renditions/3186c0a6-945c-470f-94e5-3da9f9f9e071?binary=true",
+      "sourceTitle": "Control4® T5 Series In-Wall Touchscreen - 8\" | White | Snap One by ADI Global | AV & Security Products"
+    },
+    {
+      "file": "t5-8-white-on-wall.webp",
+      "model": "C4-T5IW8-WH",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/touch-panels/c4-t5iw8-wh",
+      "sourceFile": "https://www.snapav.com//dx/api/dam/v1/collections/1be51dc2-85c9-4dd7-b7e8-2fa40bc4a223/items/c43d393e-3302-4efe-a443-5caa85e97cba/renditions/5517d995-e585-4a5c-8f71-0faa0444a730?binary=true",
+      "sourceTitle": "Control4® T5 Series In-Wall Touchscreen - 8\" | White | Snap One by ADI Global | AV & Security Products"
+    },
+    {
+      "file": "t5-11-black-front.webp",
+      "model": "C4-T5IW11-MB",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/touch-panels/c4-t5iw11-mb",
+      "sourceFile": "https://www.snapav.com//dx/api/dam/v1/collections/1be51dc2-85c9-4dd7-b7e8-2fa40bc4a223/items/6d325928-e06e-47d3-9133-4ecba0c47491/renditions/854110c7-1e20-470a-b553-297f2d2244e6?binary=true",
+      "sourceTitle": "Control4® T5 Series In-Wall Touchscreen - 11\" | Midnight Black | Snap One by ADI Global | AV & Security Products"
+    },
+    {
+      "file": "t5-11-black-rear.webp",
+      "model": "C4-T5IW11-MB",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/touch-panels/c4-t5iw11-mb",
+      "sourceFile": "https://www.snapav.com//dx/api/dam/v1/collections/1be51dc2-85c9-4dd7-b7e8-2fa40bc4a223/items/3ee75c8a-e7df-4437-a7c9-c890cd47a8de/renditions/aa6b216d-eb81-41b0-b7f9-c945c9af1b96?binary=true",
+      "sourceTitle": "Control4® T5 Series In-Wall Touchscreen - 11\" | Midnight Black | Snap One by ADI Global | AV & Security Products"
+    },
+    {
+      "file": "t5-11-black-angle.webp",
+      "model": "C4-T5IW11-MB",
+      "sourcePage": "https://www.snapav.com/shop/en/snapav/touch-panels/c4-t5iw11-mb",
+      "sourceFile": "https://www.snapav.com//dx/api/dam/v1/collections/1be51dc2-85c9-4dd7-b7e8-2fa40bc4a223/items/ac91f0c6-0037-450d-8999-8167fb307844/renditions/b14587c2-2f19-4669-8c5c-ec8ebc7c9f51?binary=true",
+      "sourceTitle": "Control4® T5 Series In-Wall Touchscreen - 11\" | Midnight Black | Snap One by ADI Global | AV & Security Products"
+    }
+  ]
+}

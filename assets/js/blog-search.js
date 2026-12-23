@@ -13,7 +13,7 @@
     networks: 'network', remotes: 'remote', routers: 'router', shades: 'shade',
     speakers: 'speaker', subscriptions: 'subscription', systems: 'system',
     theaters: 'theater', theatres: 'theater', theatre: 'theater', zones: 'zone',
-    motorised: 'motorized'
+    motorised: 'motorized', touchscreens: 'touchscreen', controllers: 'controller', inches: 'inch'
   };
 
   function words(value) {
@@ -23,7 +23,11 @@
       .replace(/\b(?:isn't|isn’t)\b/g, 'is not')
       .replace(/[^\p{L}\p{N}]+/gu, ' ')
       .replace(/\bwi\s+fi\b/g, 'wifi')
-      .replace(/\bcontrol\s+4\b/g, 'control4')
+      .replace(/\b(?:control\s+4|c4)\b/g, 'control4')
+      .replace(/\btouch\s+screens?\b/g, 'touchscreen')
+      .replace(/\bt\s+([45])\b/g, 't$1')
+      .replace(/\b(core|ea)([135])\b/g, '$1 $2')
+      .replace(/\bsr260\b/g, 'sr 260')
       .replace(/\bradio\s*ra\s*3\b/g, 'radiora3')
       .trim().split(/\s+/).filter(Boolean)
       .map(function (word) { return Object.prototype.hasOwnProperty.call(equivalents, word) ? equivalents[word] : word; });

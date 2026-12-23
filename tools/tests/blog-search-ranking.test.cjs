@@ -10,6 +10,15 @@ const catalog = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../blogs/
 const slugs = (posts, query) => search(posts, query).map(post => post.slug);
 
 const intendedArticles = [
+  ['T5', 'control4-t5-touchscreen-guide'],
+  ['T5 display', 'control4-t5-touchscreen-guide'],
+  ['T5 11-inch', 'control4-t5-touchscreen-guide'],
+  ['8 inch T5', 'control4-t5-touchscreen-guide'],
+  ['C4 T 5 touch screen', 'control4-t5-touchscreen-guide'],
+  ['T4 tabletop', 'control4-t4-touchscreen-guide'],
+  ['T5 vs T4', 'control4-t5-vs-t4-touchscreen-size-guide'],
+  ['CORE1', 'control4-core-controller-guide'],
+  ['SR260', 'control4-remote-review'],
   ['new router', 'control4-after-new-router-internet-provider'],
   ['new TV', 'control4-tv-replacement'],
   ['Control4 remote not working after new TV', 'control4-tv-replacement'],
