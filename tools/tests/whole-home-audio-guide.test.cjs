@@ -15,7 +15,7 @@ test('Audio guide retains search identity, publication and six established ancho
   assert.match(html, /<title>Sonos Whole-House Audio vs a Wired System \| Denali Tech<\/title>/);
   const schema = schemas.find(s=>s['@type']==='BlogPosting');
   assert.equal(schema.datePublished, '2025-01-11T00:00:00+00:00');
-  assert.equal(schema.dateModified, '2026-10-19');
+  assert.equal(schema.dateModified, '2026-12-28');
   assert.equal(schema.mainEntityOfPage['@id'], url);
   assert.equal(schemas.find(s=>s['@type']==='BreadcrumbList').itemListElement[2].item, url);
   assert.equal(schema.wordCount, undefined);

@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'../..'),slug='control4-chime-pro-video-doorbe
 test('Chime Pro is a distinct sourced guide with original Chime cross-links',()=>{
  const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
  assert.equal(schema.mainEntityOfPage,`https://denalitechs.com/blogs/${slug}/`);
- assert.equal(schema.datePublished,'2026-10-20');assert.equal(schema.dateModified,'2026-11-21');
+ assert.equal(schema.datePublished,'2026-10-20');assert.equal(schema.dateModified,'2026-12-28');
  assert.match(html,/We haven’t independently tested image quality or reliability/);
  assert.ok(html.includes('/blogs/control4-chime-video-doorbell-planning-guide/'));
  assert.ok(read('blogs/control4-chime-video-doorbell-planning-guide/index.html').includes(`/blogs/${slug}/`));

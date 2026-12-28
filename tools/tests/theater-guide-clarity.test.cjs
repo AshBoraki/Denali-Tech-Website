@@ -14,7 +14,7 @@ test('theater installation guide separates electrical work, agreed calibration, 
   assert.doesNotMatch(article, /Prevents sound from disturbing|Rectangular rooms work best/);
   assert.match(article, /the result depends on the construction/);
   assert.equal((article.match(/<div class="cta-box">/g) || []).length, 1);
-  assert.match(article, /"dateModified": "2026-11-04"/);
+  assert.match(article, /"dateModified": "2026-12-28"/);
   assert.match(article, /<link rel="canonical" href="https:\/\/denalitechs.com\/blogs\/home-theater-installation-guide\/">/);
 });
 

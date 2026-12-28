@@ -1369,6 +1369,15 @@
             color: var(--text-secondary);
         }
 
+        /* Give categories and dates separate lines in the multi-column grid. */
+        @media (min-width: 769px) {
+            .blog-card-meta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.375rem;
+            }
+        }
+
         .blog-card-category {
             display: inline-block;
             background: var(--accent-badge-bg);
@@ -1384,7 +1393,7 @@
             font-size: 1.3rem;
             font-weight: 600;
             color: var(--text-primary);
-            margin-bottom: 0.75rem;
+            margin: 0 0 0.75rem;
             line-height: 1.4;
         }
 
@@ -2063,7 +2072,7 @@
                         <div class="blog-card-meta"><span class="blog-card-category">Lighting Design Guide</span><span>August 17, 2026</span></div>
                         <h2 class="blog-card-title"><a href="/blogs/lutron-homeworks-guide/">Lutron HomeWorks: Lighting, Shades, Keypads and Planning</a></h2>
                         <p class="blog-card-excerpt">See how Lutron HomeWorks brings lighting, shades, premium keypads and whole-home scenes together—and what must be planned before construction begins.</p>
-                        <div class="blog-card-footer"><span class="blog-card-reading-time">4 min read</span><a href="/blogs/lutron-homeworks-guide/" class="blog-card-link">Open Article →</a></div>
+                        <div class="blog-card-footer"><span class="blog-card-reading-time">5 min read</span><a href="/blogs/lutron-homeworks-guide/" class="blog-card-link">Open Article →</a></div>
                     </div>
                 </article>
                 <article class="blog-card">
@@ -2220,7 +2229,7 @@
                         <h2 class="blog-card-title"><a href="/blogs/control4-indoor-air-quality-humidity-ventilation-guide/">Control4 Indoor Air Quality, Humidity and Ventilation Planning Guide</a></h2>
                         <p class="blog-card-excerpt">Plan IAQ sensors, humidity, filtration, fresh-air ventilation, ERV/HRV equipment and safe Control4 coordination for a Chicago smart home.</p>
                         <div class="blog-card-footer">
-                            <span class="blog-card-reading-time">⏱️ 8 min read</span>
+                            <span class="blog-card-reading-time">⏱️ 9 min read</span>
                             <a href="/blogs/control4-indoor-air-quality-humidity-ventilation-guide/" class="blog-card-link">Open Article →</a>
                         </div>
                     </div>
@@ -2771,7 +2780,7 @@
                         <h2 class="blog-card-title"><a href="/blogs/araknis-router-model-comparison/">Araknis Router Comparison: 110, 220, 310 and 520</a></h2>
                         <p class="blog-card-excerpt">Compare Araknis 110, 110 Wi-Fi, 220, 310 and 520 routers side by side, including multi-gig speed, single vs dual WAN, rack mounting, OvrC Pro and best-fit guidance.</p>
                         <div class="blog-card-footer">
-                            <span class="blog-card-reading-time">⏱️ 3 min read</span>
+                            <span class="blog-card-reading-time">⏱️ 4 min read</span>
                             <a href="/blogs/araknis-router-model-comparison/" class="blog-card-link">Open Article →</a>
                         </div>
                     </div>
@@ -3265,7 +3274,7 @@
                         <h2 class="blog-card-title"><a href="/blogs/mcintosh-mc452-salamander-cabinet-guide/">McIntosh MC452 in a Salamander Cabinet: What a Proper Hi-Fi Cabinet Install Needs</a></h2>
                         <p class="blog-card-excerpt">See how a 110-pound McIntosh MC452 changes the furniture plan, including support, depth, airflow, cabling, and service access.</p>
                         <div class="blog-card-footer">
-                            <span class="blog-card-reading-time">⏱️ 4 min read</span>
+                            <span class="blog-card-reading-time">⏱️ 5 min read</span>
                             <a href="/blogs/mcintosh-mc452-salamander-cabinet-guide/" class="blog-card-link">Open Article →</a>
                         </div>
                     </div>
@@ -3425,7 +3434,7 @@
                 <article class="blog-card">
                     <a href="/blogs/why-professional-network-setup-is-superior/" class="blog-card-image-link" style="text-decoration: none; color: inherit; display: block;">
                         <div class="blog-image-wrapper">
-                            <img src="/Video/Blogs%20imge/Arakins%20Wifi%20setup/arakhnis-network-overview-header.webp" alt="Why Professional Network Setup is Superior: Araknis Network Installation Guide" loading="lazy" fetchpriority="auto" decoding="async" width="400" height="225" style="width: 100%; height: 100%; object-fit: cover;">
+                            <img src="/Video/Blogs%20imge/Arakins%20Wifi%20setup/arakhnis-network-overview-header.webp" alt="Professional vs DIY Home Networks: What Good Design Actually Changes" loading="lazy" fetchpriority="auto" decoding="async" width="400" height="225" style="width: 100%; height: 100%; object-fit: cover;">
                         </div>
                     </a>
                     <div class="blog-card-content">
@@ -3433,8 +3442,8 @@
                             <span class="blog-card-category">Guides</span>
                             <span>📅 January 11, 2025</span>
                         </div>
-                        <h2 class="blog-card-title"><a href="/blogs/why-professional-network-setup-is-superior/">Why Professional Network Setup is Superior: Araknis Network Installation Guide</a></h2>
-                        <p class="blog-card-excerpt">Learn why professional network installation with Araknis is superior to DIY setups. See real examples of properly installed networks with routers, switches, Wattbox power management, and WiFi 6 access points.</p>
+                        <h2 class="blog-card-title"><a href="/blogs/why-professional-network-setup-is-superior/">Professional vs DIY Home Networks: What Good Design Actually Changes</a></h2>
+                        <p class="blog-card-excerpt">When is a DIY network enough? Compare coverage, wiring and support needs, with examples of how Araknis routers, switches and access points work together.</p>
                         <div class="blog-card-footer">
                             <span class="blog-card-reading-time">⏱️ 18 min read</span>
                             <a href="/blogs/why-professional-network-setup-is-superior/" class="blog-card-link">Open Article →</a>
@@ -3567,7 +3576,7 @@
                             <span>📅 January 4, 2025</span>
                         </div>
                         <h2 class="blog-card-title"><a href="/blogs/wifi-dead-zones-fix-guide/">How to Fix WiFi Dead Zones: Complete Guide to Whole-Home WiFi Coverage</a></h2>
-                        <p class="blog-card-excerpt">Struggling with WiFi dead zones? Learn how to fix slow WiFi, eliminate dead spots, and get strong coverage throughout your home. Professional WiFi installation guide for Chicago homeowners.</p>
+                        <p class="blog-card-excerpt">Try two devices in the problem room and again near the router. See how to tell a coverage gap from an internet problem before buying an extender.</p>
                         <div class="blog-card-footer">
                             <span class="blog-card-reading-time">⏱️ 10 min read</span>
                             <a href="/blogs/wifi-dead-zones-fix-guide/" class="blog-card-link">Open Article →</a>

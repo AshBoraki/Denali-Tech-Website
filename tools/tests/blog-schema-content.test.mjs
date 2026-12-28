@@ -9,12 +9,14 @@ const normalize = value => String(value)
   .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
   .replace(/&(?:amp|nbsp|quot|apos|rsquo|lsquo|rdquo|ldquo);/gi, ' ')
   .replace(/<[^>]*>/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-const catalog = JSON.parse(fs.readFileSync(new URL('../../blogs/blog-data.json', import.meta.url), 'utf8'));
+const sitemap = fs.readFileSync(new URL('../../sitemap.xml', import.meta.url), 'utf8');
 
-test('retained blog FAQ markup matches article questions and answers', () => {
+test('FAQ markup on articles and service pages matches visible questions and answers', () => {
   let questions = 0;
-  for (const post of catalog.posts) {
-    const html = fs.readFileSync(new URL(`../../blogs/${post.slug}/index.html`, import.meta.url), 'utf8');
+  for (const [, location] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const page = new URL(location).pathname;
+    const file = page.endsWith('/') ? page + 'index.html' : page;
+    const html = fs.readFileSync(new URL('../..' + file, import.meta.url), 'utf8');
     const body = normalize(html.replace(/<(script|style|svg)\b[^>]*>[\s\S]*?<\/\1>/gi, ''));
     for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
       const data = JSON.parse(match[1]);
@@ -22,8 +24,8 @@ test('retained blog FAQ markup matches article questions and answers', () => {
       for (const faq of items.filter(item => item['@type'] === 'FAQPage')) {
         for (const question of faq.mainEntity) {
           questions++;
-          assert.ok(body.includes(normalize(question.name)), `${post.slug}: absent question: ${question.name}`);
-          assert.ok(body.includes(normalize(question.acceptedAnswer.text)), `${post.slug}: answer differs: ${question.name}`);
+          assert.ok(body.includes(normalize(question.name)), `${page}: absent question: ${question.name}`);
+          assert.ok(body.includes(normalize(question.acceptedAnswer.text)), `${page}: answer differs: ${question.name}`);
         }
       }
     }

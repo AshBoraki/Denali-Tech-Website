@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const root=path.resolve(__dirname,'../..'),read=f=>fs.readFileSync(path.join(root,f),'utf8'),slug='control4-pool-spa-automation-guide',html=read(`blogs/${slug}/index.html`),schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 test('Pool guide keeps publication, canonical identity and original six deep links',()=>{
  assert.match(html,/<title>Control4 Pool &amp; Spa Automation Planning Guide \| Denali Tech<\/title>/);
- assert.equal(schema.datePublished,'2026-07-13');assert.equal(schema.dateModified,'2026-10-19');assert.equal(schema.mainEntityOfPage,`https://denalitechs.com/blogs/${slug}/`);
+ assert.equal(schema.datePublished,'2026-07-13');assert.equal(schema.dateModified,'2026-12-28');assert.equal(schema.mainEntityOfPage,`https://denalitechs.com/blogs/${slug}/`);
  for(const id of ['one-system-two-clear-responsibilities','current-integration-starting-points','check-the-exact-chain-not-only-the-logo','what-the-homeowner-should-see','what-spa-ready-really-means','scenes-that-make-sense'])assert.ok(html.includes(`id="${id}"`));
  assert.match(html,/"@type":"BreadcrumbList"/);
 });
@@ -48,7 +48,7 @@ test('Pool guide has calm native navigation, one inquiry and shared analytics',(
 });
 test('Pool static and dynamic hub retain the complete photo and matching metadata',()=>{
  const image=`/blogs/${slug}/images/manufacturer/control4-outdoor-original.webp`,p=JSON.parse(read('blogs/blog-data.json')).posts.find(p=>p.slug===slug),hub=read('blogs/index.html');
- assert.equal(p.heroImage,image);assert.equal(schema.image,'https://denalitechs.com'+image);assert.equal(p.updatedDate,'2026-10-19');assert.equal(p.publishedDate,'2026-07-13');assert.equal(p.readingTime,7);
+ assert.equal(p.heroImage,image);assert.equal(schema.image,'https://denalitechs.com'+image);assert.equal(p.updatedDate,'2026-12-28');assert.equal(p.publishedDate,'2026-07-13');assert.equal(p.readingTime,7);
  assert.ok(hub.includes(`src="${image}"`));assert.match(hub,/fetch\('\/blogs\/blog-data\.json', \{ cache: 'no-cache' \}\)/);
  assert.match(hub,/\.blog-card-image-link\[href="\/blogs\/control4-pool-spa-automation-guide\/"\] img\s*\{[^}]*object-fit:\s*contain[^}]*transform:\s*none/);
 });

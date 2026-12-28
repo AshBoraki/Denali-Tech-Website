@@ -33,6 +33,26 @@ test('the five Control4 guides still lead to booking with an editable service su
   }
 });
 
+test('product guide suggestions match actual choices and are always editable', () => {
+  for (const [slug, category] of [
+    ['control4-chime-pro-video-doorbell-guide', 'Control4 / Smart Home'],
+    ['lux-by-control4-keypad-guide', 'Control4 / Smart Home'],
+    ['episode-whole-home-audio-planning-guide', 'Sonos / Whole-Home Audio'],
+    ['luma-camera-model-comparison', 'Cameras & Security'],
+    ['araknis-access-point-model-comparison', 'WiFi & Networking']
+  ]) {
+    const query = '?source=blog-guide&guide=' + slug;
+    assert.ok(read('blogs/' + slug + '/index.html').replaceAll('&amp;', '&').includes('/contact/' + query + '#booking'));
+    assert.ok(contact.replaceAll('&amp;', '&').includes('<option value="' + category + '">'));
+    assert.equal(selection(query), category);
+    assert.equal(selection(query, 'Existing System Help / Not Sure'), 'Existing System Help / Not Sure');
+    assert.equal(selection(query + '&planner=1'), '');
+    assert.equal(selection(query + '&service='), '');
+  }
+  assert.equal(selection('?source=blog-guide&guide=control4-vs-urc-comparison'), '');
+  assert.equal(selection('?source=blog-guide&guide=constructor'), '');
+});
+
 test('a guide hint never takes priority over a planner, explicit selection, or restored value', () => {
   const query = '?source=blog-guide&guide=' + guides[0];
   assert.equal(selection(query + '&planner=existing'), '');

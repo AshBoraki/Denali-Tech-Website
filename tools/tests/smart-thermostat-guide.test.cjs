@@ -7,7 +7,9 @@ test('new thermostat is a separate first-look guide, not an invented hands-on re
  assert.match(schema.headline,/First Look/);assert.equal(schema.datePublished,'2026-10-20');
  assert.match(html,/source-based first look, not a hands-on review/);
  assert.match(html,/certification uses C4-SMART-THERM; the ADI studio assets use C4-SMART-THERM-U/);
- assert.match(html,/does not use the older Aprilaire product page as evidence/);
+ assert.match(html,/older Control4 Aprilaire thermostat/);
+ assert.match(html,/Do not carry over wiring diagrams, accessories or compatibility claims from the older button-operated model/);
+ assert.ok(html.includes("https://www.control4.com/solutions/products/thermostat"));
  assert.ok(read('blogs/control4-climate-control-system-guide/index.html').includes(`/blogs/${slug}/`));
 });
 test('thermostat features are attributed and unsupported installation claims are excluded',()=>{

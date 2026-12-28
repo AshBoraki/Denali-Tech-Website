@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'../..'),read=f=>fs.readFileSync(path.join(root,f),'utf8'),slug='control4-garage-door-gate-automation-guide',html=read('blogs/'+slug+'/index.html'),schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 test('Garage guide preserves canonical, publication and six existing deep links',()=>{
- assert.equal(schema.datePublished,'2026-07-13');assert.equal(schema.dateModified,'2026-10-19');assert.equal(schema.mainEntityOfPage,'https://denalitechs.com/blogs/'+slug+'/');
+ assert.equal(schema.datePublished,'2026-07-13');assert.equal(schema.dateModified,'2026-12-28');assert.equal(schema.mainEntityOfPage,'https://denalitechs.com/blogs/'+slug+'/');
  for(const id of ['the-six-layers-of-a-complete-system','garage-doors-and-driveway-gates-are-not-the-same-project','status-needs-more-than-two-words','compare-the-control-and-feedback-paths','put-the-useful-information-in-one-place','automation-must-never-bypass-entrapment-protection'])assert.ok(html.includes('id="'+id+'"'));
  assert.match(html,/"@type":"BreadcrumbList"/);
 });
@@ -43,7 +43,7 @@ test('Garage page is client-facing, accessible and uses one attributed inquiry',
 });
 test('Garage metadata and static/dynamic blog cards use the same complete cover',()=>{
  const image='/blogs/'+slug+'/images/manufacturer/control4-arrival.webp',p=JSON.parse(read('blogs/blog-data.json')).posts.find(p=>p.slug===slug),hub=read('blogs/index.html');
- assert.equal(p.heroImage,image);assert.equal(schema.image,'https://denalitechs.com'+image);assert.equal(p.updatedDate,'2026-10-19');assert.equal(p.publishedDate,'2026-07-13');assert.equal(p.readingTime,9);
+ assert.equal(p.heroImage,image);assert.equal(schema.image,'https://denalitechs.com'+image);assert.equal(p.updatedDate,'2026-12-28');assert.equal(p.publishedDate,'2026-07-13');assert.equal(p.readingTime,9);
  assert.ok(hub.includes('src="'+image+'"'));assert.match(hub,/fetch\('\/blogs\/blog-data\.json', \{ cache: 'no-cache' \}\)/);
  assert.match(hub,/\.blog-card-image-link\[href="\/blogs\/control4-garage-door-gate-automation-guide\/"\] img\s*\{[^}]*object-fit:\s*contain[^}]*transform:\s*none/);
 });

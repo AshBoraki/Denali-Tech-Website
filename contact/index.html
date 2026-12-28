@@ -3348,17 +3348,30 @@
             const urlParams = new URLSearchParams(window.location.search);
             const serviceParam = urlParams.get('service');
             // Keep existing guide links intact. Never replace a planner choice or an explicit service.
-            const control4Guides = [
-                'control4-smart-thermostat-guide',
-                'control4-smart-lock-access-control-guide',
-                'control4-connect-subscription-guide',
-                'control4-halo-remote-review',
-                'control4-t5-vs-t4-touchscreen-size-guide'
-            ];
-            if (!urlParams.has('service') && !urlParams.has('planner') &&
-                urlParams.get('source') === 'blog-guide' && control4Guides.includes(urlParams.get('guide'))) {
+            const guideServices = new Map([
+                ['control4-smart-thermostat-guide', 'Control4 / Smart Home'],
+                ['control4-chime-pro-video-doorbell-guide', 'Control4 / Smart Home'],
+                ['control4-connect-subscription-guide', 'Control4 / Smart Home'],
+                ['control4-contemporary-keypad-guide', 'Control4 / Smart Home'],
+                ['lux-by-control4-keypad-guide', 'Control4 / Smart Home'],
+                ['control4-garage-door-gate-automation-guide', 'Control4 / Smart Home'],
+                ['control4-pool-spa-automation-guide', 'Control4 / Smart Home'],
+                ['control4-smart-lock-access-control-guide', 'Control4 / Smart Home'],
+                ['control4-halo-remote-review', 'Control4 / Smart Home'],
+                ['control4-t5-vs-t4-touchscreen-size-guide', 'Control4 / Smart Home'],
+                ['control4-scenes-routines-guide', 'Control4 / Smart Home'],
+                ['control4-apple-homekit-guide', 'Control4 / Smart Home'],
+                ['what-is-control4-guide', 'Control4 / Smart Home'],
+                ['control4-halo-touch-review', 'Control4 / Smart Home'],
+                ['episode-whole-home-audio-planning-guide', 'Sonos / Whole-Home Audio'],
+                ['luma-camera-model-comparison', 'Cameras & Security'],
+                ['araknis-network-switch-comparison', 'WiFi & Networking'],
+                ['araknis-access-point-model-comparison', 'WiFi & Networking']
+            ]);
+            if (!urlParams.has('service') && !urlParams.has('planner') && urlParams.get('source') === 'blog-guide') {
+                const suggestion = guideServices.get(urlParams.get('guide'));
                 const select = document.getElementById('booking-service');
-                if (select && !select.value) select.value = 'Control4 / Smart Home';
+                if (suggestion && select && !select.value) select.value = suggestion;
             }
             if (serviceParam) {
                 const serviceSelect = document.getElementById('booking-service');

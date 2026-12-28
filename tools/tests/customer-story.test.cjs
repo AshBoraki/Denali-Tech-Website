@@ -278,10 +278,10 @@ test('Projects does not move focus when the poster did not own keyboard focus', 
 // Attribute order and formatting are normalized; visible page prose is not snapshotted.
 // Update these hashes only when a separate SEO metadata/schema change is authorized.
 const seoBaseline = [
-  ['Control4', c4, '/control4-installer-chicago/', 'b5a60ddaf5400f8852c57953b831c6faa865c0ff9e680980b45ac0444c767e01'],
+  ['Control4', c4, '/control4-installer-chicago/', 'dbc01826509f95ba52a0ee7d79babe1e73ba27cd21f7db152db571a7b6333758'],
   ['Projects', projects, '/projects/', 'fcf57edae56685c99836a6fb975bc6bd24c8a5b6009e0a989a8e2fb6eaf36f41'],
   // The photo-intake review updated just the structured FAQ answer to match visible copy.
-  ['Home theater', theater, '/home-theater-room/', '66dedef8219265877436a2f24cd604a2b61e754e4f4a676e1c4a25ed7594734e']
+  ['Home theater', theater, '/home-theater-room/', 'b156240d29fc525e7dea6dd4bfc002adad4a01a05e6cbb573e5e9b317cbb0e5e']
 ];
 
 for (const [name, html, pathname, expected] of seoBaseline) {
