@@ -1100,7 +1100,7 @@
         .booking-section {
             padding: 28px 5% 48px;
             background: var(--bg-color);
-            scroll-margin-top: 92px;
+            scroll-margin-top: 76px;
         }
 
         .booking-form-container {
@@ -2180,6 +2180,16 @@
             padding: 18px 5% 58px;
         }
 
+        /* Put the fragment focus indicator on the card, not the full viewport. */
+        .booking-section:focus {
+            outline: none;
+        }
+
+        .booking-section:focus-visible .booking-form-container {
+            outline: 2px solid #475569;
+            outline-offset: 2px;
+        }
+
         .booking-form-container {
             max-width: 840px;
             border: 1px solid rgba(15, 23, 42, 0.1);
@@ -2226,6 +2236,36 @@
         .contact-call-option a:focus-visible {
             outline: 2px solid currentColor;
             outline-offset: 3px;
+        }
+
+        .booking-service-summary:not([hidden]) {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.4rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .booking-service-summary a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            color: inherit;
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+        }
+
+        .booking-service-summary a:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 3px;
+        }
+
+        #booking-service {
+            scroll-margin-top: 9rem;
         }
 
         .contact-proof-line span::before {
@@ -2465,6 +2505,7 @@
 
             .booking-section {
                 padding: 12px 12px 34px;
+                scroll-margin-top: 68px;
             }
 
             .booking-section > .container {
@@ -2606,13 +2647,13 @@
     <section class="hero">
         <div class="hero-background"></div>
         <div class="hero-content">
-            <h1>Tell Us About Your Project.</h1>
+            <h1 id="booking-title">Tell Us About Your Project.</h1>
             <p>Share what you want to change and where the home is. We will reply with the right next step.</p>
         </div>
     </section>
 
     <!-- Booking Form Section -->
-    <section class="booking-section" id="booking">
+    <section class="booking-section" id="booking" aria-labelledby="booking-title" tabindex="-1">
         <div class="container">
             <div class="booking-form-container">
                 <div class="contact-proof-line" aria-label="Denali Tech trust points">
@@ -2621,6 +2662,11 @@
                 </div>
 
                 <p class="contact-call-option"><a href="tel:+13124397500">Prefer to call? (312) 439-7500</a></p>
+
+                <div class="booking-service-summary" id="booking-service-summary" hidden>
+                    <span>Service: <strong></strong></span>
+                    <a href="#booking-service" aria-label="Change service">Change</a>
+                </div>
 
                 <form class="booking-form" id="booking-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
                 <input type="hidden" name="access_key" value="ca7cbd62-eab8-45ad-9a9a-b1ee4d106668">
@@ -3389,13 +3435,24 @@
                             serviceSelect.value = partialMatch.value;
                         }
                     }
-                    setTimeout(() => {
-                        const bookingSection = document.getElementById('booking');
-                        if (bookingSection) {
-                            bookingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }
-                    }, 300);
+                    // Leave native fragment navigation alone. Older service links had no fragment.
+                    if (!window.location.hash) {
+                        document.getElementById('booking')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+                    }
                 }
+            }
+
+            // Show a suggested service before the personal fields without duplicating the input.
+            const serviceField = document.getElementById('booking-service');
+            const serviceSummary = document.getElementById('booking-service-summary');
+            if (serviceField && serviceSummary && (serviceField.value || urlParams.has('planner'))) {
+                const syncSummary = () => {
+                    serviceSummary.querySelector('strong').textContent = serviceField.value;
+                    serviceSummary.hidden = !serviceField.value;
+                };
+                syncSummary();
+                serviceField.addEventListener('change', syncSummary);
+                window.addEventListener('pageshow', syncSummary);
             }
 
             // Debounced validation for performance

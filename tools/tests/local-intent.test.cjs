@@ -63,6 +63,47 @@ test('a guide hint never takes priority over a planner, explicit selection, or r
   assert.equal(selection(''), '');
 });
 
+test('both Services actions jump directly to an unselected project form', () => {
+  const services = read('services/index.html');
+  const actions = [...services.matchAll(/<a [^>]*href="([^"]+)">Start a Project Plan<\/a>/g)];
+  assert.deepEqual(actions.map(m => m[1]), Array(2).fill('/contact/?source=services#booking'));
+  assert.equal(selection('?source=services'), '');
+  assert.match(contact, /id="booking"[^>]*tabindex="-1"/);
+  assert.match(contact, /href="#booking-service" aria-label="Change service"/);
+});
+
+test('service summary follows the editable choice and never overrides a fragment scroll', () => {
+  function visit(hash) {
+    const listeners = {};
+    const label = {};
+    const summary = {hidden: true, querySelector: () => label};
+    const select = {value: '', options: [{value: 'WiFi & Networking'}],
+      addEventListener: (event, fn) => { listeners[event] = fn; }};
+    const scrolls = [];
+    const elements = {
+      'booking-service': select, 'booking-service-summary': summary,
+      booking: {scrollIntoView: options => scrolls.push(options.behavior)}
+    };
+    vm.runInNewContext(code, {
+      window: {location: {hash, search: '?service=WiFi%20%26%20Networking'},
+        addEventListener: (event, fn) => { listeners[event] = fn; }},
+      document: {getElementById: id => elements[id]}, URLSearchParams
+    });
+    assert.equal(label.textContent, 'WiFi & Networking');
+    assert.equal(summary.hidden, false);
+    select.value = 'Control4 / Smart Home';
+    listeners.change();
+    assert.equal(label.textContent, select.value);
+    select.value = '';
+    listeners.pageshow();
+    assert.equal(summary.hidden, true);
+    return scrolls;
+  }
+  assert.deepEqual(visit('#booking'), []);
+  assert.deepEqual(visit('#booking-service'), []);
+  assert.deepEqual(visit(''), ['instant']);
+});
+
 test('dealer links give four different next steps and lead to existing local services', () => {
   const dealer = read('control4-installer-chicago/index.html');
   const next = [...dealer.matchAll(/<article class="intent-card">[\s\S]*?href="([^"]+)"/g)].map(m => m[1].split('?')[0]);
