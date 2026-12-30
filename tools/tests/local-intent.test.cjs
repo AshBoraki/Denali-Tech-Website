@@ -63,6 +63,44 @@ test('a guide hint never takes priority over a planner, explicit selection, or r
   assert.equal(selection(''), '');
 });
 
+test('both rack cleanup routes keep the existing category and follow changes without writing project details', () => {
+  const service = 'Existing System Help / Not Sure';
+  const guide = '?source=blog-guide&guide=av-rack-wire-management-guide';
+  const direct = '?source=rack-cleanup&service=' + encodeURIComponent(service);
+  for (const search of [guide, direct, '?service=' + encodeURIComponent(service), guide + '&planner=existing']) {
+    const listeners = {};
+    const label = {};
+    const option = {text: service, value: service};
+    const select = {value: '', options: [option], addEventListener: (event, fn) => { listeners[event] = fn; }};
+    const fields = {
+      'booking-service': select,
+      'booking-service-summary': {querySelector: () => label},
+      'details-hint': {textContent: 'Default hint'},
+      'booking-details': {value: 'Existing note'}
+    };
+    vm.runInNewContext(code, {
+      window: {location: {hash: '#booking', search}, addEventListener: (event, fn) => { listeners[event] = fn; }},
+      document: {getElementById: id => fields[id]}, URLSearchParams
+    });
+    const rack = search === guide || search === direct;
+    assert.equal(select.value, search.includes('planner=') ? '' : service);
+    assert.equal(option.value, service);
+    assert.equal(option.label, rack ? 'AV rack & panel cleanup' : undefined);
+    assert.equal(label.textContent, rack ? option.label : select.value);
+    assert.equal(fields['details-hint'].textContent.includes('Leave cables connected'), rack);
+    select.value = 'WiFi & Networking';
+    listeners.change();
+    assert.equal(label.textContent, select.value);
+    assert.equal(fields['details-hint'].textContent, 'Default hint');
+    select.value = service;
+    listeners.pageshow();
+    assert.equal(label.textContent, rack ? option.label : service);
+    assert.equal(fields['booking-details'].value, 'Existing note');
+  }
+  assert.equal(selection(guide + '&service=WiFi%20%26%20Networking'), 'WiFi & Networking');
+  assert.equal(selection(guide, 'Control4 / Smart Home'), 'Control4 / Smart Home');
+});
+
 test('both Services actions jump directly to an unselected project form', () => {
   const services = read('services/index.html');
   const actions = [...services.matchAll(/<a [^>]*href="([^"]+)">Start a Project Plan<\/a>/g)];
