@@ -3477,16 +3477,15 @@
                 let isValid = true;
                 let errorMessage = '';
 
-                // Remove previous error styling
-                field.classList.remove('error');
-                field.removeAttribute('aria-invalid');
-
                 // Clear existing timeout for this field
                 if (validationTimeouts.has(field.id)) {
                     clearTimeout(validationTimeouts.get(field.id));
                 }
 
                 const performValidation = () => {
+                    // Keep the previous result in place until this edit is checked.
+                    field.classList.remove('error');
+                    field.removeAttribute('aria-invalid');
                     const value = field.value.trim();
                     const isRequired = field.hasAttribute('required');
 
@@ -3539,11 +3538,21 @@
                     return isValid;
                 };
 
+                const validateAndUpdateSummary = () => {
+                    const valid = performValidation();
+                    // Never dismiss verification, rate-limit or delivery messages on edit.
+                    const summary = field.form?.querySelector('.form-field-summary');
+                    if (valid && summary && !field.form.querySelector('[aria-invalid="true"]')) {
+                        summary.remove();
+                    }
+                    return valid;
+                };
+
                 // Debounce validation (except for blur events)
                 if (immediate) {
-                    return performValidation();
+                    return validateAndUpdateSummary();
                 } else {
-                    const timeoutId = setTimeout(performValidation, 300);
+                    const timeoutId = setTimeout(validateAndUpdateSummary, 300);
                     validationTimeouts.set(field.id, timeoutId);
                     return true; // Return true initially, validation happens async
                 }
@@ -3559,7 +3568,7 @@
 
                     // Debounced validation on input
                     input.addEventListener('input', function() {
-                        if (this.value.trim()) {
+                        if (this.value.trim() || messageDiv?.querySelector('.form-field-summary')) {
                             validateField(this, false);
                         } else {
                             const errorElement = getFieldErrorElement(this);
@@ -3713,7 +3722,7 @@
                         window.denaliLeads?.track('form_validation_error', { ...leadDetails, reason: 'validation' });
                         if (messageDiv) {
                             const errorDiv = document.createElement('div');
-                            errorDiv.className = 'form-error-message';
+                            errorDiv.className = 'form-error-message form-field-summary';
                             errorDiv.textContent = 'Please complete the highlighted fields, then send the details.';
                             messageDiv.textContent = '';
                             messageDiv.appendChild(errorDiv);

@@ -297,6 +297,58 @@ function domNode(tag = 'div') {
   return node;
 }
 
+test('contact warning lasts only until the final field correction and leaves verification messages alone', async () => {
+  const messageDiv = domNode();
+  messageDiv.querySelector = selector => messageDiv.children.find(child => child.className.split(' ').includes(selector.slice(1)));
+  const errors = { 'name-error': domNode(), 'location-error': domNode() };
+  const fields = ['booking-name', 'booking-location'].map(id => Object.assign(domNode('input'), {
+    id, value: '', type: 'text', hasAttribute: attr => attr === 'required',
+    removeAttribute(attr) { delete this.attributes[attr]; }
+  }));
+  const bookingForm = {
+    querySelectorAll: () => fields,
+    querySelector(selector) {
+      if (selector === '[aria-invalid="true"]') return fields.find(f => f.getAttribute('aria-invalid') === 'true');
+      if (selector === '.form-field-summary') return messageDiv.querySelector(selector);
+      return null;
+    }
+  };
+  for (const field of fields) field.form = bookingForm;
+  let pending;
+  const ctx = vm.createContext({
+    bookingForm, messageDiv, window: {}, submissionInProgress: false,
+    document: { createElement: domNode, getElementById: id => errors[id] },
+    validationTimeouts: new Map(), announceToScreenReader() {},
+    setTimeout(fn) { pending = fn; return 1; }, clearTimeout() { pending = null; }
+  });
+  for (const fn of ['getFieldErrorElement', 'validateField']) {
+    vm.runInContext(namedFunction('contact/index.html', fn), ctx);
+  }
+  const submit = vm.runInContext('(' + contactSubmitHandler() + ')', ctx);
+  await submit({ preventDefault() {} });
+  const warning = messageDiv.textContent;
+  assert.match(warning, /highlighted fields/);
+  fields[0].value = 'Sample Project';
+  ctx.validateField(fields[0], true);
+  assert.equal(messageDiv.textContent, warning);
+  fields[1].value = '   ';
+  ctx.validateField(fields[1], true);
+  assert.equal(messageDiv.textContent, warning);
+  fields[1].value = '60056';
+  ctx.validateField(fields[1]);
+  assert.equal(messageDiv.textContent, warning);
+  pending();
+  assert.equal(messageDiv.textContent, '');
+  assert.ok(fields.every(field => field.getAttribute('aria-invalid') === 'false'));
+
+  const verification = domNode();
+  verification.className = 'form-error-message';
+  verification.textContent = 'Verification needed';
+  messageDiv.appendChild(verification);
+  ctx.validateField(fields[0], true);
+  assert.equal(messageDiv.textContent, 'Verification needed');
+});
+
 for (const helperPresent of [true, false]) {
   test(`contact handler serializes two queued CAPTCHA waits (${helperPresent ? 'helper present' : 'helper missing'})`, async () => {
     let releaseResponse, captchaReady = false, recorded = 0;
