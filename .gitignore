@@ -5,3 +5,11 @@ tools/__pycache__/
 # Private DTNT fulfillment records must never be published with this static site.
 Net-tools/orders/
 Net-tools/licenses/
+
+# Keep retired project media out of the branch-root Pages build.
+/Video/Blogs imge/Arakins Wifi setup/arakhnis-network-setup-4u-wall-mount-rack-router-switch-wattbox-900.webp
+/Video/Blogs imge/Arakins Wifi setup/arakhnis-network-setup-4u-wall-mount-rack-router-switch-wattbox.jpg
+/Video/Blogs imge/Arakins Wifi setup/arakhnis-network-setup-4u-wall-mount-rack-router-switch-wattbox.webp
+/Video/Blogs imge/Arakins Wifi setup/arakhnis-network-switch-labeling-for-troubleshooting-900.webp
+/Video/Blogs imge/Arakins Wifi setup/arakhnis-network-switch-labeling-for-troubleshooting.jpg
+/Video/Blogs imge/Arakins Wifi setup/arakhnis-network-switch-labeling-for-troubleshooting.webp
