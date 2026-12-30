@@ -20,6 +20,42 @@ test('shared primary navigation stays focused and preserves the contact CTA', ()
   assert.match(source, /cta\.href = projectPlanHref/);
 });
 
+function sharedPlanLink(pathname) {
+  const source = read('assets/js/site-chrome.js');
+  const setup = source.slice(source.indexOf('  var navigationLogo'), source.indexOf('  function addLogoImage'));
+  return vm.runInNewContext(setup + '\nprojectPlanHref', {
+    window: { location: { pathname, search: '?service=other&planner=none', hash: '#booking' } }
+  });
+}
+
+test('shared plan buttons retain the same editable service as each dedicated page', () => {
+  const contact = read('contact/index.html');
+  for (const slug of [
+    'control4-installer-chicago', 'smart-home-control', 'urc-programming-chicago',
+    'home-theater-room', 'video-distribution', 'residential-wifi-network',
+    'security-cameras', 'smart-lighting-shades', 'sonos-installer-chicago'
+  ]) {
+    const file = slug + '/index.html';
+    const links = [...read(file).matchAll(/href="(\/contact\/\?[^"]*service=[^"]+)"/g)];
+    const services = new Set(links.map(([, href]) =>
+      new URL(href.replaceAll('&amp;', '&'), 'https://denalitechs.com').searchParams.get('service')
+    ));
+    assert.equal(services.size, 1, file);
+    const [service] = services;
+    assert.ok(service && contact.includes('<option value="' + service + '">'), file);
+    const expected = '/contact/?source=site-navigation&service=' + encodeURIComponent(service) + '#booking';
+    assert.equal(sharedPlanLink('/' + slug + '/'), expected, file);
+    assert.equal(sharedPlanLink('/' + file), expected, file);
+  }
+});
+
+test('other pages never guess or forward a service from the URL', () => {
+  for (const path of ['/', '/services/', '/contact/', '/planning/cameras/', '/blogs/',
+    '/blogs/control4-tv-replacement/', '/services/glenview-smart-home/', '/security-cameras/other/']) {
+    assert.equal(sharedPlanLink(path), '/contact/?source=site-navigation#booking', path);
+  }
+});
+
 test('planning remains in the footer without falsely activating a primary navigation item', () => {
   const source = read('assets/js/site-chrome.js');
   const footer = source.slice(source.indexOf('  function buildFooter()'), source.indexOf('  function init()'));

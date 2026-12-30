@@ -5,6 +5,23 @@
   var projectPlanHref = "/contact/?source=site-navigation#booking";
   var phoneHref = "tel:+13124397500";
 
+  // Match the page's own inquiry buttons only on dedicated service pages.
+  // Never carry arbitrary query parameters or a previous visit into a new plan.
+  var pageService = {
+    "/control4-installer-chicago/": "Control4 / Smart Home",
+    "/smart-home-control/": "Control4 / Smart Home",
+    "/urc-programming-chicago/": "URC Remote / Programming",
+    "/home-theater-room/": "Home Theater / TV / AV",
+    "/video-distribution/": "Home Theater / TV / AV",
+    "/residential-wifi-network/": "WiFi & Networking",
+    "/security-cameras/": "Cameras & Security",
+    "/smart-lighting-shades/": "Lutron Lighting / Shades",
+    "/sonos-installer-chicago/": "Sonos / Whole-Home Audio"
+  }[normalizePath(window.location.pathname)];
+  if (pageService) {
+    projectPlanHref = "/contact/?source=site-navigation&service=" + encodeURIComponent(pageService) + "#booking";
+  }
+
   // Keep non-sensitive enquiry context across pages. This local helper is
   // optional: loading it must never delay navigation or the contact form.
   function loadLeadContext() {
