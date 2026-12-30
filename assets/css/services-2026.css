@@ -498,14 +498,22 @@ body {
     background: #0c1523;
 }
 
-.svc-foundation-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(480px, 1.1fr);
-    gap: clamp(3rem, 7vw, 7rem);
-    align-items: start;
+#rack-cleanup {
+    padding-block: clamp(2.5rem, 5vw, 5rem);
 }
 
-.svc-foundation-copy > p:last-child,
+#rack-cleanup h2 {
+    text-wrap: balance;
+}
+
+.svc-foundation-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 34%);
+    gap: 2.5rem clamp(3rem, 7vw, 7rem);
+    align-items: center;
+}
+
+.svc-foundation-copy > p:not(.svc-kicker),
 .svc-support-inner > div > p,
 .svc-final-inner > p:not(.svc-kicker) {
     margin: 1.25rem 0 0;
@@ -514,8 +522,37 @@ body {
     line-height: 1.72;
 }
 
+.svc-foundation-copy .svc-text-link {
+    margin-top: 0;
+    min-height: 44px;
+}
+
+.svc-panel-project {
+    margin: 0 auto;
+    width: min(100%, 315px);
+    text-align: center;
+}
+
+.svc-panel-project img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+}
+
+.svc-panel-project a {
+    display: inline-block;
+    padding: 0.8rem 0;
+    line-height: 1.55;
+    color: var(--svc-text);
+    text-underline-offset: 0.22em;
+}
+
 .svc-foundation-points {
     display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
     border-top: 1px solid var(--svc-line);
 }
 
@@ -745,6 +782,10 @@ body {
 
     .svc-foundation-points a {
         grid-template-columns: 2.35rem 1fr;
+    }
+
+    .svc-foundation-points {
+        grid-template-columns: 1fr;
     }
 }
 
