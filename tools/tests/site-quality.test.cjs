@@ -22,6 +22,7 @@ function buildNavigationForTest(legacyListener = false) {
       };
     }
     appendChild(child) { this.children.push(child); }
+    querySelector(tag) { return this.children.map(child => child.tagName === tag ? child : child.querySelector(tag)).find(Boolean); }
     contains(el) { return this === el || this.children.some(child => child.contains(el)); }
     focus() { document.activeElement = this; }
     setAttribute(name, value) { this.attributes[name] = value; }
@@ -43,7 +44,7 @@ function buildNavigationForTest(legacyListener = false) {
     document,
     window: { location: { pathname: '/', origin: 'https://denalitechs.com' }, matchMedia: () => query },
     URL,
-    navItems: [],
+    navItems: [{ label: 'Home', href: '/' }],
     projectPlanHref: '/contact/?source=site-navigation#booking',
     navigationLogo: '/Video/Denali-Tech-Logo-144.webp'
   });
@@ -105,6 +106,38 @@ test('skip link is first, targets the current page and keeps an existing article
 });
 
 for (const legacyListener of [false, true]) {
+  test(`header keeps keyboard focus on a visible control across layouts (${legacyListener ? 'legacy' : 'modern'} listener)`, () => {
+    const { button, controls, document, header, links, query, resize } = buildNavigationForTest(legacyListener);
+    const home = links.children[0].children[0];
+    const mobilePlan = links.children[1].children[0];
+    const desktopPlan = controls.at(-1);
+    const field = document.createElement('input');
+    function cross(target, mobile, expected, blurFirst = false) {
+      target.focus();
+      query.matches = mobile;
+      if (blurFirst) {
+        document.body.focus();
+        header.children[0].listeners.focusout?.({ target, relatedTarget: null });
+      }
+      resize();
+      assert.equal(document.activeElement, expected, target.className || target.tagName);
+      assert.equal(button.getAttribute('aria-expanded'), 'false');
+      assert.equal(document.body.classList.contains('dt-site-menu-lock'), false);
+    }
+    button.listeners.click();
+    cross(mobilePlan, false, desktopPlan);
+    cross(desktopPlan, true, button, true);
+    cross(button, false, home);
+    cross(home, true, button);
+    button.listeners.click();
+    cross(home, false, home);
+    cross(desktopPlan, true, button);
+    button.listeners.click();
+    cross(mobilePlan, false, desktopPlan, true);
+    cross(field, true, field);
+    cross(field, false, field);
+  });
+
   test(`navigation unlocks scrolling when an open mobile menu becomes desktop (${legacyListener ? 'legacy' : 'modern'} listener)`, () => {
     const nav = buildNavigationForTest(legacyListener);
     nav.button.listeners.click();

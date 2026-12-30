@@ -217,14 +217,30 @@
       if (button.getAttribute("aria-expanded") === "true" && !nav.contains(event.target)) closeMenu();
     });
 
-    // A wider viewport hides the toggle; do not leave its mobile scroll lock behind.
     if (window.matchMedia) {
       var mobileMenuQuery = window.matchMedia("(max-width: 1120px)");
-      var resetDesktopMenu = function () {
-        if (!mobileMenuQuery.matches) closeMenu();
+      var mobileLayout = mobileMenuQuery.matches;
+      var displacedFocus = null;
+      // A control hidden by CSS can lose focus before the breakpoint event fires.
+      nav.addEventListener("focusout", function (event) {
+        if (!event.relatedTarget && mobileLayout !== mobileMenuQuery.matches) {
+          displacedFocus = event.target;
+        }
+      });
+      var syncMenuLayout = function () {
+        var active = document.activeElement === document.body ? displacedFocus : document.activeElement;
+        displacedFocus = null;
+        mobileLayout = mobileMenuQuery.matches;
+        if (mobileLayout) {
+          if (active === cta || links.contains(active)) button.focus({ preventScroll: true });
+        } else {
+          closeMenu();
+          if (active === mobileCta) cta.focus({ preventScroll: true });
+          if (active === button) links.querySelector("a").focus({ preventScroll: true });
+        }
       };
-      if (mobileMenuQuery.addEventListener) mobileMenuQuery.addEventListener("change", resetDesktopMenu);
-      else if (mobileMenuQuery.addListener) mobileMenuQuery.addListener(resetDesktopMenu);
+      if (mobileMenuQuery.addEventListener) mobileMenuQuery.addEventListener("change", syncMenuLayout);
+      else if (mobileMenuQuery.addListener) mobileMenuQuery.addListener(syncMenuLayout);
     }
 
     nav.appendChild(brand);
