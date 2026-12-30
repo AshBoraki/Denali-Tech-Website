@@ -95,7 +95,7 @@
     }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), #fb923c);
-      color: #fff;
+      color: #0f172a;
       box-shadow: 0 12px 30px rgba(249, 115, 22, 0.28);
     }
     .btn-secondary {
@@ -318,6 +318,18 @@
       color: var(--text);
       font-size: 1.02rem;
     }
+    #av-after-router-change {
+      margin-top: 24px;
+      scroll-margin-top: 96px;
+      gap: clamp(12px, 3vw, 40px);
+    }
+    #av-after-router-change h3 {
+      margin: 0;
+      font-size: clamp(1.05rem, 2vw, 1.6rem);
+      line-height: 1.35;
+      text-wrap: balance;
+    }
+    #av-after-router-change p + p { margin-top: 0.75rem; }
     .stage-item p,
     .faq-item p {
       margin: 0;
@@ -362,6 +374,8 @@
       h1 { max-width: 11ch; font-size: clamp(2.65rem, 13vw, 4.1rem); }
       .cards { grid-template-columns: 1fr; }
       .section { padding: 58px 0; }
+      .network-questions { padding-bottom: 24px; }
+      .cta { padding-top: 24px; }
       .actions .btn { width: 100%; }
     }
   </style>
@@ -536,6 +550,14 @@
           "@type": "Answer",
           "text": "Tell us which rooms and devices are affected, when it started and whether you changed routers or internet providers. Please leave out passwords and access codes."
         }
+      },
+      {
+        "@type": "Question",
+        "name": "Why did my AV control app stop working after a router change?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A new router can change your home’s local address range. Streaming may still work, but an app like TPControl may no longer reach an AMX controller at its saved address. Connect to your main WiFi, not the guest network. Try the same task with a physical remote or wall panel. Don’t factory-reset the equipment or delete the app. We can check the connection with the existing programming in place."
+        }
       }
     ]
   }
@@ -601,8 +623,8 @@
           <p>Dead zones, slow rooms, dropped video calls, buffering TVs, and devices that only work near the router.</p>
         </article>
         <article class="card">
-          <h3>Smart-home instability</h3>
-          <p>Cameras, lighting, audio, remotes, panels, and apps that feel unreliable because the network underneath is weak.</p>
+          <h3>Smart home controls stop responding</h3>
+          <p>Cameras, lights or audio controls drop offline. <a href="#av-after-router-change">Did your AV app stop working after a router change?</a></p>
         </article>
         <article class="card">
           <h3>Messy equipment areas</h3>
@@ -669,7 +691,7 @@
         <article class="card"><h3><a href="/blogs/araknis-router-model-comparison/">Araknis router comparison</a></h3><p>Choose the router from internet speed, client load, remote support, and network complexity.</p></article>
       </div>
     </section>
-    <section class="section">
+    <section class="section network-questions">
       <div class="faq-grid">
         <div>
           <div class="eyebrow">Common questions</div>
@@ -681,10 +703,17 @@
           <li class="faq-item"><strong>What should I send before a visit?</strong><p>Tell us which rooms and devices are affected, when it started and whether you changed routers or internet providers. Please leave out passwords and access codes.</p></li>
         </ul>
       </div>
+      <article class="faq-item faq-grid" id="av-after-router-change" tabindex="-1" aria-labelledby="av-app-question">
+        <h3 id="av-app-question">Why did my AV control app stop working after a router change?</h3>
+        <div>
+          <p>A new router can change your home’s local address range. Streaming may still work, but an app like TPControl may no longer reach an AMX controller at its saved address.</p>
+          <p>Connect to your main WiFi, not the guest network. Try the same task with a physical remote or wall panel. Don’t factory-reset the equipment or delete the app. We can check the connection with the existing programming in place.</p>
+        </div>
+      </article>
     </section>
     <section class="section cta">
-      <h2>Tell us where the WiFi isn’t working well.</h2>
-      <p>Describe where the signal drops or which devices disconnect. If we need photos of the router or network area, we’ll ask when we follow up.</p>
+      <h2>What changed?</h2>
+      <p>Tell us what stopped working and which controls still respond. No passwords or network addresses needed.</p>
       <div class="actions" style="justify-content: center;">
         <a class="btn btn-primary" href="/contact/?source=residential-wifi-network&amp;service=WiFi%20%26%20Networking#booking">Send Project Details</a>
         <a class="btn btn-secondary" href="tel:+13124397500">Call (312) 439-7500</a>
