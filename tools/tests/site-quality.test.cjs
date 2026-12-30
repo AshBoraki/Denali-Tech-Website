@@ -6,6 +6,29 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
+test('existing rack and panel projects lead to cleanup, not a prewire article', () => {
+  const projects = read('projects/index.html');
+  const services = read('services/index.html');
+  for (const id of ['structured-wiring-project', 'structured-wiring-transformation']) {
+    const card = projects.split('id="' + id + '"')[1]?.split('</article>')[0];
+    assert.ok(card?.includes('href="/services/#rack-cleanup"'), id);
+  }
+  const tiles = services.split('svc-foundation-points"')[1].split('</nav>')[0];
+  assert.ok(tiles.includes('href="#rack-cleanup"'));
+  const section = services.split('id="rack-cleanup"')[1].split('</section>')[0];
+  for (const slug of ['av-rack-size-guide', 'wirepath-structured-wiring-prewire-guide']) {
+    assert.ok(section.includes('href="/blogs/' + slug + '/"'));
+    assert.ok(fs.existsSync(path.join(root, 'blogs', slug, 'index.html')));
+  }
+  const href = section.match(/href="(\/contact\/[^"]+)"/)[1].replaceAll('&amp;', '&');
+  const link = new URL(href, 'https://denalitechs.com');
+  assert.equal(link.pathname + link.hash, '/contact/#booking');
+  assert.equal(link.searchParams.get('source'), 'rack-cleanup');
+  const service = link.searchParams.get('service');
+  assert.equal(service, 'Existing System Help / Not Sure');
+  assert.ok(read('contact/index.html').includes('<option value="' + service + '">'));
+});
+
 function buildNavigationForTest(legacyListener = false) {
   class Element {
     constructor(tag) {
