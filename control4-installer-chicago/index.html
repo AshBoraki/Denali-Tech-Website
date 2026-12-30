@@ -26,6 +26,8 @@
   <meta name="twitter:image" content="https://denalitechs.com/assets/brandfolder/control4/control4-touchscreen-keypad-lighting.webp">
   <meta name="twitter:image:alt" content="Control4 touchscreen and lighting keypad in a finished Chicago-area home">
   <link rel="stylesheet" href="/assets/css/problem-pages.css">
+  <link rel="stylesheet" href="/assets/css/product-photos.css">
+  <script src="/assets/js/product-photos.js?v=20261230-selected" data-gallery-only defer></script>
   <style>
     .control4-service-page .skip-link {
       position: fixed;
@@ -319,7 +321,20 @@
     }
 
     .control4-service-page .asset-strip img {
-      height: clamp(220px, 23vw, 310px) !important;
+      display: block;
+      width: 100%;
+      height: auto !important;
+      object-fit: contain;
+    }
+
+    .control4-service-page .gallery-note {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: var(--c4-muted);
+    }
+
+    .control4-service-page .asset-strip .photo-trigger:focus-visible {
+      outline-offset: -5px;
     }
 
     .control4-service-page .asset-strip figure {
@@ -436,12 +451,6 @@
       }
 
 
-
-      .control4-service-page .asset-strip img {
-        height: auto !important;
-        aspect-ratio: 3 / 2;
-        object-fit: cover;
-      }
 
       .control4-service-page .intent-card {
         min-height: 0;
@@ -736,7 +745,7 @@
       <div class="intent-grid">
         <article class="intent-card">
           <h3>I moved into a Control4 home</h3>
-          <p>If you have the original installer’s details, start there. If they’re unavailable, we can review access with you, identify the equipment and walk you through the controls.</p>
+          <p>Ask the seller who installed the system and whether the account was transferred to you. If you can’t reach them, we can review access with you. Registration may require a visit.</p>
           <a href="/planning/existing-system/">Prepare for a system takeover</a>
         </article>
         <article class="intent-card">
@@ -781,9 +790,10 @@
           <h2>What can one remote do?</h2>
           <p class="lead">In one home theater, we connected the equipment the homeowner already had to Control4. Now the family and guests can use one remote. <a href="/projects/#project-videos">Watch the theater walkthrough</a>.</p>
         </div>
-        <div class="asset-strip">
+        <div class="asset-strip" data-product-gallery>
+          <p class="gallery-note">Control4 photos · Select to enlarge</p>
           <figure>
-            <img src="/assets/brandfolder/control4/control4-countertop-remote.webp" alt="Control4 remote staged on a kitchen counter" width="1800" height="1200" loading="lazy" decoding="async">
+            <img src="/assets/brandfolder/control4/control4-countertop-remote.webp" alt="Control4 remote in its dock on a kitchen counter" width="1800" height="1200" loading="lazy" decoding="async">
             <figcaption>One remote for the room, not a pile of remotes.</figcaption>
           </figure>
           <figure>

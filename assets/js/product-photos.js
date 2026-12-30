@@ -5,7 +5,10 @@
   // A picture may serve a small preview on a phone. Keep the original for the
   // viewer, and never take over links to reviews or other destinations.
   const photos = [];
-  const candidates = document.querySelectorAll('main img, body > section.wrap figure img');
+  const galleryOnly = document.currentScript?.hasAttribute('data-gallery-only');
+  const candidates = document.querySelectorAll(galleryOnly
+    ? '[data-product-gallery] figure img'
+    : 'main img, body > section.wrap figure img');
   for (const img of candidates) {
     const link = img.closest('a');
     if (!img.alt.trim() || img.closest('button, [hidden]')) continue;
@@ -122,7 +125,7 @@
   }, { passive: true });
 
   const title = document.querySelector('h1');
-  if (title && photos.length > 1) {
+  if (!galleryOnly && title && photos.length > 1) {
     const launch = document.createElement('button');
     launch.type = 'button';
     launch.className = 'open-photos';
