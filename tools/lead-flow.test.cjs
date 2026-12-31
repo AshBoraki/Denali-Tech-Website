@@ -420,6 +420,41 @@ for (const helperPresent of [true, false]) {
   });
 }
 
+test('failed sends return focus beside verification without interrupting an edit', () => {
+  const messageDiv = domNode(), recovery = domNode();
+  recovery.hidden = true;
+  recovery.replaceChildren = node => { recovery.textContent = ''; recovery.appendChild(node); };
+  const document = {
+    body: domNode('body'),
+    getElementById: id => id === 'booking-retry-message' ? recovery : null,
+    createTextNode: text => ({ textContent: text }),
+    createElement(tag) {
+      const node = domNode(tag);
+      node.focus = () => { document.activeElement = node; };
+      return node;
+    }
+  };
+  const ctx = vm.createContext({ document, messageDiv });
+  vm.runInContext(namedFunction('contact/index.html', 'showSubmissionError'), ctx);
+  document.activeElement = document.body;
+  ctx.showSubmissionError('Not sent.', true);
+  assert.equal(recovery.hidden, false);
+  assert.equal(document.activeElement, recovery.children[0]);
+  assert.equal(document.activeElement.tabIndex, -1);
+  assert.match(recovery.textContent, /Not sent.*call/);
+  document.activeElement = { id: 'booking' };
+  ctx.showSubmissionError('Not sent.', true);
+  assert.equal(document.activeElement, recovery.children[0]);
+  const editing = domNode('textarea');
+  document.activeElement = editing;
+  ctx.showSubmissionError('Delivery uncertain.', true);
+  assert.equal(document.activeElement, editing);
+  assert.match(recovery.textContent, /Delivery uncertain/);
+  assert.doesNotMatch(recovery.textContent, /Not sent/);
+  ctx.showSubmissionError('Wait before resending.');
+  assert.match(messageDiv.textContent, /Wait before resending/);
+});
+
 for (const failure of ['provider', 'network']) {
   test(`three ${failure} failures preserve the inquiry and do not lock out a valid retry`, async () => {
     let attempts = 0, recorded = 0, captchaResets = 0;

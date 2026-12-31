@@ -2337,6 +2337,10 @@
             margin-bottom: 1.25rem;
         }
 
+        #booking-retry-message a {
+            white-space: nowrap;
+        }
+
         .booking-form .field-error,
         .booking-form .form-error-message {
             color: #b91c1c !important;
@@ -2747,6 +2751,7 @@
                     </fieldset>
 
                     <!-- Captcha -->
+                    <div id="booking-retry-message" role="alert" hidden></div>
                     <div class="form-group captcha-group">
                         <p class="captcha-label">Confirm you are human</p>
                         <div class="h-captcha" data-captcha="true"></div>
@@ -3716,7 +3721,7 @@
                 }
             }
 
-            function showSubmissionError(message) {
+            function showSubmissionError(message, retry = false) {
                 const errorDiv = document.createElement('div');
                 errorDiv.className = 'form-error-message';
                 errorDiv.appendChild(document.createTextNode(message + ' You can also '));
@@ -3726,7 +3731,19 @@
                 errorDiv.appendChild(phone);
                 errorDiv.appendChild(document.createTextNode('.'));
                 messageDiv.textContent = '';
-                messageDiv.appendChild(errorDiv);
+                const recovery = retry && document.getElementById('booking-retry-message');
+                if (!recovery) {
+                    messageDiv.appendChild(errorDiv);
+                    return;
+                }
+                // Keep the reason and phone option immediately before the verification step.
+                errorDiv.tabIndex = -1;
+                recovery.replaceChildren(errorDiv);
+                recovery.hidden = false;
+                if (document.activeElement === document.body || ['booking', 'submit-btn'].includes(document.activeElement?.id)) {
+                    errorDiv.focus({ preventScroll: true });
+                    errorDiv.scrollIntoView({ block: 'center', behavior: 'instant' });
+                }
             }
 
             if (bookingForm) {
@@ -3735,6 +3752,12 @@
                 bookingForm.addEventListener('submit', async function(e) {
                     e.preventDefault();
                     if (submissionInProgress) return;
+
+                    const recovery = bookingForm.querySelector('#booking-retry-message');
+                    if (recovery) {
+                        recovery.hidden = true;
+                        recovery.textContent = '';
+                    }
 
                     // Check honeypot fields - if filled, it's a bot
                     const honeypot1 = bookingForm.querySelector('input[name="website"]');
@@ -3863,7 +3886,7 @@
                             // Track failed submission
                             formAnalytics.trackSubmission(false);
                             resetInquiryVerification();
-                            showSubmissionError('Your request was not sent. Please confirm you are human again and try sending it.');
+                            showSubmissionError('Your request was not sent. Please confirm you are human again and try sending it.', true);
                             if (submitBtn) {
                                 submitBtn.disabled = false;
                                 submitBtn.classList.remove('submitting');
@@ -3878,7 +3901,7 @@
                         const errorMsg = err.name === 'AbortError'
                             ? 'We could not confirm delivery. Your details are still here. Before sending again, you can check with us directly.'
                             : 'We could not confirm delivery. Check your connection and confirm you are human again before retrying.';
-                        showSubmissionError(errorMsg);
+                        showSubmissionError(errorMsg, true);
                         if (submitBtn) {
                             submitBtn.disabled = false;
                             submitBtn.classList.remove('submitting');
