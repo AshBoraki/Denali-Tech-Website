@@ -3245,9 +3245,19 @@
                 const controller = typeof AbortController === 'function' ? new AbortController() : null;
                 const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
                 try {
+                    const body = new FormData(form);
+                    // Keep only the takeover CTA's fixed label. Don't rebuild tracking or read saved attribution.
+                    for (const key of ['source', 'guide', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+                        'gclid', 'msclkid', 'fbclid', 'landing_page', 'referrer', 'referrer_path', 'referrer_host']) {
+                        body.delete(key);
+                    }
+                    const sources = new URLSearchParams(window.location.search).getAll('source');
+                    if (sources.length === 1 && sources[0] === 'takeover') body.set('source', 'takeover');
+                    const id = window.crypto?.randomUUID?.() || 'lead-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14);
+                    body.set('submission_id', id);
                     const response = await fetch(form.action, {
                         method: 'POST', headers: { Accept: 'application/json' },
-                        body: new FormData(form), signal: controller ? controller.signal : undefined
+                        body, signal: controller ? controller.signal : undefined
                     });
                     const data = await response.json().catch(() => ({}));
                     return { success: response.ok && data && data.success === true };

@@ -705,6 +705,46 @@ for (const relative of ['contact/index.html', 'landing/network-consultation/inde
   });
 }
 
+test('contact fallback keeps the takeover request and a fresh ID per attempt without tracking', async () => {
+  const env = environment({ denied: true, url: 'https://denalitechs.com/contact/?source=takeover&utm_source=unused#booking' });
+  delete env.window.denaliLeads;
+  Object.assign(env.context, { fetch: env.window.fetch, FormData: env.window.FormData, AbortController, clearTimeout: env.window.clearTimeout });
+  vm.runInContext(namedFunction('contact/index.html', 'sendValidatedInquiry'), env.context);
+  const fields = {
+    service_type: 'Existing System Help / Not Sure',
+    project_details: 'Changed internet providers. Phone app stopped working. Wall controls still work.'
+  };
+  const form = env.form({ ...fields, submission_id: 'untrusted', source: 'untrusted', referrer: 'https://example.test/' });
+  for (const attempt of [1, 2]) {
+    await env.context.sendValidatedInquiry(form);
+    assert.equal(env.requests.length, attempt);
+    const body = env.requests.at(-1).request.body;
+    assert.equal(body.get('service_type'), fields.service_type);
+    assert.equal(body.get('project_details'), fields.project_details);
+    assert.equal(body.get('source'), 'takeover');
+    assert.match(body.get('submission_id'), /^[a-f0-9-]{36}$/i);
+    assert.equal(body.get('referrer'), null);
+    assert.equal(body.get('utm_source'), null);
+  }
+  assert.notEqual(env.requests[0].request.body.get('submission_id'), env.requests[1].request.body.get('submission_id'));
+  assert.deepEqual([env.window.dataLayer, env.window.uetq, env.meta, env.clarity], [[], [], [], []]);
+});
+
+test('contact fallback ignores ambiguous or unapproved sources and works without randomUUID', async () => {
+  const env = environment();
+  delete env.window.denaliLeads;
+  delete env.window.crypto;
+  Object.assign(env.context, { fetch: env.window.fetch, FormData: env.window.FormData, AbortController, clearTimeout: env.window.clearTimeout });
+  vm.runInContext(namedFunction('contact/index.html', 'sendValidatedInquiry'), env.context);
+  for (const query of ['', 'source=Example+Tester', 'source=person%40example.test', 'source=https%3A%2F%2Fexample.test', 'source=takeover&source=other']) {
+    env.window.location.search = query;
+    await env.context.sendValidatedInquiry(env.form({ source: 'takeover' }));
+    const body = env.requests.at(-1).request.body;
+    assert.equal(body.get('source'), null);
+    assert.match(body.get('submission_id'), /^lead-[a-z0-9]+-[a-z0-9]+$/);
+  }
+});
+
 test('direct and repeated thank-you loads emit no conversion', () => {
   const sharedSession = storage();
   for (let visit = 0; visit < 2; visit += 1) {
