@@ -16,9 +16,23 @@ test('all four supporting video cards have concise balanced copy and a relevant 
     const words = paragraphs[0][1].trim().split(/\s+/).length;
     assert.ok(words >= 14 && words <= 24, `Keep card summaries short: ${words} words`);
     const links = [...card.matchAll(/<a class="video-card-link" href="([^"]+)">([^<]+)<\/a>/g)];
-    assert.equal(links.length, 1);
+    assert.equal(links.length, card.includes('id="compact-rack-project-title"') ? 2 : 1);
     assert.ok(fs.existsSync(path.join(root, links[0][1], 'index.html')), links[0][1]);
   }
+});
+
+test('the finished 15U rack links back to cleanup after its video and guide', () => {
+  const services = fs.readFileSync(path.join(root, 'services/index.html'), 'utf8');
+  const cleanup = services.split('id="rack-cleanup"')[1].split('</section>')[0];
+  assert.ok(cleanup.includes('href="/projects/#compact-rack-project">See a finished AV rack</a>'));
+  const card = collection.split('id="compact-rack-project"')[1].split('</article>')[0];
+  assert.deepEqual([...card.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(m => m[1]), [
+    'https://www.youtube.com/watch?v=VUuqk9xgQ98',
+    '/blogs/sanus-15u-mini-rack-guide/',
+    '/services/#rack-cleanup'
+  ]);
+  assert.ok(card.includes('href="/services/#rack-cleanup">Need help with an existing rack?</a>'));
+  assert.equal(collection.split('href="/services/#rack-cleanup"').length - 1, 1);
 });
 
 test('rack guide links match the video in their card and outdoor link covers access points', () => {
