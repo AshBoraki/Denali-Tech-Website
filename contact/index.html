@@ -3299,6 +3299,17 @@
                             body.set('guide', guides[0]);
                         }
                     }
+                    if (!params.has('planner') && sources.length === 1 && services.length === 1 && services[0] === 'Sonos / Whole-Home Audio') {
+                        const guides = params.getAll('guide');
+                        const fromGuide = guides.length === 1 && ['whole-home-audio-sonos-vs-traditional',
+                            'triad-sa1-streaming-amplifier-guide', 'episode-surroundscape-landscape-speaker-guide'].includes(guides[0]);
+                        if (!guides.length && (sources[0] === 'sonos-installer-chicago' || sources[0] === 'site-navigation')) {
+                            body.set('source', sources[0]);
+                        } else if (sources[0] === 'blog-guide' && fromGuide) {
+                            body.set('source', sources[0]);
+                            body.set('guide', guides[0]);
+                        }
+                    }
                     const handoff = control4GuideHandoff(params);
                     if (handoff) {
                         body.set('source', handoff.source);
