@@ -25,8 +25,8 @@ test('existing rack and panel projects lead to cleanup, not a prewire article', 
   assert.equal(link.pathname + link.hash, '/contact/#booking');
   assert.equal(link.searchParams.get('source'), 'rack-cleanup');
   const service = link.searchParams.get('service');
-  assert.equal(service, 'Existing System Help / Not Sure');
-  assert.ok(read('contact/index.html').includes('<option value="' + service + '">'));
+  assert.equal(service, 'AV rack & panel cleanup');
+  assert.ok(read('contact/index.html').replaceAll('&amp;', '&').includes('<option value="' + service + '">'));
 });
 
 function buildNavigationForTest(legacyListener = false) {

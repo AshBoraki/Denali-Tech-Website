@@ -2737,6 +2737,7 @@
                                     <option value="WiFi & Networking">WiFi & Networking</option>
                                     <option value="Home Theater / TV / AV">Home Theater / TV / AV</option>
                                     <option value="Cameras & Security">Cameras & Security</option>
+                                    <option value="AV rack &amp; panel cleanup">AV rack &amp; panel cleanup</option>
                                     <option value="Existing System Help / Not Sure">Existing System Help / Not Sure</option>
                                 </select>
                                 <span class="field-error" id="service-error" aria-live="polite" aria-hidden="true"></span>
@@ -3449,9 +3450,16 @@
                 return { source, guide };
             }
 
-            const serviceParam = urlParams.get('service');
-            const rackService = 'Existing System Help / Not Sure';
+            const explicitService = urlParams.get('service');
+            const rackService = 'AV rack & panel cleanup';
             const rackGuide = 'av-rack-wire-management-guide';
+            const sources = urlParams.getAll('source');
+            const guides = urlParams.getAll('guide');
+            const services = urlParams.getAll('service');
+            const rackDirect = !urlParams.has('planner') && sources.length === 1 && sources[0] === 'rack-cleanup' && !guides.length && services.length === 1;
+            const rackArticle = !urlParams.has('planner') && sources.length === 1 && sources[0] === 'blog-guide' && guides.length === 1 && guides[0] === rackGuide;
+            // Migrate only the exact old rack-service CTA, not generic existing-system requests.
+            const serviceParam = rackDirect && explicitService === 'Existing System Help / Not Sure' ? rackService : explicitService;
             // Keep existing guide links intact. Never replace a planner choice or an explicit service.
             const guideServices = new Map([
                 [rackGuide, rackService],
@@ -3476,7 +3484,7 @@
             ]);
             const control4Request = control4GuideHandoff(urlParams);
             if (!urlParams.has('service') && !urlParams.has('planner') && (control4Request || urlParams.get('source') === 'blog-guide')) {
-                const suggestion = control4Request ? 'Control4 / Smart Home' : guideServices.get(urlParams.get('guide'));
+                const suggestion = control4Request ? 'Control4 / Smart Home' : urlParams.get('guide') === rackGuide && !rackArticle ? null : guideServices.get(urlParams.get('guide'));
                 const select = document.getElementById('booking-service');
                 if (suggestion && select && !select.value) select.value = suggestion;
             }
@@ -3507,21 +3515,12 @@
             const serviceField = document.getElementById('booking-service');
             const serviceSummary = document.getElementById('booking-service-summary');
             if (serviceField && serviceSummary && (serviceField.value || urlParams.has('planner'))) {
-                // Keep the submitted category and typed details intact; only tailor the visible copy.
-                const rackRequest = !urlParams.has('planner') && (
-                    (urlParams.get('source') === 'rack-cleanup' && serviceParam === rackService) ||
-                    (urlParams.get('source') === 'blog-guide' && urlParams.get('guide') === rackGuide && !urlParams.has('service'))
-                );
-                const rackLabel = 'AV rack & panel cleanup';
-                const detailsHint = rackRequest && document.getElementById('details-hint');
+                // The summary always reflects the actual editable form value.
+                const detailsHint = document.getElementById('details-hint');
                 const originalHint = detailsHint && detailsHint.textContent;
-                if (rackRequest) {
-                    const option = Array.from(serviceField.options).find(item => item.value === rackService);
-                    if (option) option.label = rackLabel;
-                }
                 const syncSummary = () => {
-                    const showRack = rackRequest && serviceField.value === rackService;
-                    serviceSummary.querySelector('strong').textContent = showRack ? rackLabel : serviceField.value;
+                    const showRack = serviceField.value === rackService;
+                    serviceSummary.querySelector('strong').textContent = serviceField.value;
                     if (detailsHint) {
                         detailsHint.textContent = showRack
                             ? 'Which rooms does the rack or panel serve? Tell us what you’d like to fix or add. Leave cables connected.'

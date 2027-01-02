@@ -107,15 +107,17 @@ test('a guide hint never takes priority over a planner, explicit selection, or r
   assert.equal(selection(''), '');
 });
 
-test('both rack cleanup routes keep the existing category and follow changes without writing project details', () => {
-  const service = 'Existing System Help / Not Sure';
+test('both rack cleanup routes submit the dedicated category and follow changes without writing project details', () => {
+  const service = 'AV rack & panel cleanup';
+  const generic = 'Existing System Help / Not Sure';
   const guide = '?source=blog-guide&guide=av-rack-wire-management-guide';
   const direct = '?source=rack-cleanup&service=' + encodeURIComponent(service);
-  for (const search of [guide, direct, '?service=' + encodeURIComponent(service), guide + '&planner=existing']) {
+  const legacy = '?source=rack-cleanup&service=' + encodeURIComponent(generic);
+  for (const search of [guide, direct, legacy, '?service=' + encodeURIComponent(generic), guide + '&planner=existing']) {
     const listeners = {};
     const label = {};
     const option = {text: service, value: service};
-    const select = {value: '', options: [option], addEventListener: (event, fn) => { listeners[event] = fn; }};
+    const select = {value: '', options: [option, {text: generic, value: generic}], addEventListener: (event, fn) => { listeners[event] = fn; }};
     const fields = {
       'booking-service': select,
       'booking-service-summary': {querySelector: () => label},
@@ -126,11 +128,11 @@ test('both rack cleanup routes keep the existing category and follow changes wit
       window: {location: {hash: '#booking', search}, addEventListener: (event, fn) => { listeners[event] = fn; }},
       document: {getElementById: id => fields[id]}, URLSearchParams
     });
-    const rack = search === guide || search === direct;
-    assert.equal(select.value, search.includes('planner=') ? '' : service);
+    const rack = search === guide || search === direct || search === legacy;
+    assert.equal(select.value, search.includes('planner=') ? '' : rack ? service : generic);
     assert.equal(option.value, service);
-    assert.equal(option.label, rack ? 'AV rack & panel cleanup' : undefined);
-    assert.equal(label.textContent, rack ? option.label : select.value);
+    assert.equal(option.label, undefined);
+    assert.equal(label.textContent, select.value);
     assert.equal(fields['details-hint'].textContent.includes('Leave cables connected'), rack);
     select.value = 'WiFi & Networking';
     listeners.change();
@@ -138,7 +140,7 @@ test('both rack cleanup routes keep the existing category and follow changes wit
     assert.equal(fields['details-hint'].textContent, 'Default hint');
     select.value = service;
     listeners.pageshow();
-    assert.equal(label.textContent, rack ? option.label : service);
+    assert.equal(label.textContent, service);
     assert.equal(fields['booking-details'].value, 'Existing note');
   }
   assert.equal(selection(guide + '&service=WiFi%20%26%20Networking'), 'WiFi & Networking');
