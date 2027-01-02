@@ -3251,13 +3251,19 @@
                 const timer = controller ? setTimeout(() => controller.abort(), 20000) : null;
                 try {
                     const body = new FormData(form);
-                    // Keep only the takeover CTA's fixed label. Don't rebuild tracking or read saved attribution.
+                    // Only carry known inquiry labels. Never rebuild tracking or read saved attribution.
                     for (const key of ['source', 'guide', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
                         'gclid', 'msclkid', 'fbclid', 'landing_page', 'referrer', 'referrer_path', 'referrer_host']) {
                         body.delete(key);
                     }
-                    const sources = new URLSearchParams(window.location.search).getAll('source');
+                    const params = new URLSearchParams(window.location.search);
+                    const sources = params.getAll('source');
                     if (sources.length === 1 && sources[0] === 'takeover') body.set('source', 'takeover');
+                    const handoff = control4GuideHandoff(params);
+                    if (handoff) {
+                        body.set('source', handoff.source);
+                        body.set('guide', handoff.guide);
+                    }
                     const id = window.crypto?.randomUUID?.() || 'lead-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 14);
                     body.set('submission_id', id);
                     const response = await fetch(form.action, {
@@ -3407,6 +3413,31 @@
 
             // Pre-fill service type from URL parameter
             const urlParams = new URLSearchParams(window.location.search);
+            // These single-platform CTAs also support the reader's "Ask about this guide" link.
+            // Only the two legacy remote reviews have their own existing source labels.
+            function control4GuideHandoff(params) {
+                const sources = params.getAll('source');
+                const guides = params.getAll('guide');
+                if (params.has('planner') || sources.length !== 1 || guides.length !== 1) return null;
+                const source = sources[0], guide = guides[0];
+                const legacy = guide === 'control4-remote-review' || guide === 'control4-neeo-remote-review';
+                if (source !== 'blog-guide' && !(legacy && source === guide)) return null;
+                if (!legacy && ![
+                    'control4-halo-button-remote-review',
+                    'control4-x4-homeowner-guide',
+                    'control4-chime-video-doorbell-planning-guide',
+                    'control4-climate-control-system-guide',
+                    'control4-intercom-anywhere-planning-guide',
+                    'control4-water-leak-detection-shutoff-guide',
+                    'control4-irrigation-landscape-automation-guide',
+                    'control4-heated-driveway-snow-melt-guide',
+                    'control4-generator-backup-power-planning-guide',
+                    'control4-indoor-air-quality-humidity-ventilation-guide',
+                    'control4-essential-lighting-controls-guide',
+                ].includes(guide)) return null;
+                return { source, guide };
+            }
+
             const serviceParam = urlParams.get('service');
             const rackService = 'Existing System Help / Not Sure';
             const rackGuide = 'av-rack-wire-management-guide';
@@ -3432,8 +3463,9 @@
                 ['araknis-network-switch-comparison', 'WiFi & Networking'],
                 ['araknis-access-point-model-comparison', 'WiFi & Networking']
             ]);
-            if (!urlParams.has('service') && !urlParams.has('planner') && urlParams.get('source') === 'blog-guide') {
-                const suggestion = guideServices.get(urlParams.get('guide'));
+            const control4Request = control4GuideHandoff(urlParams);
+            if (!urlParams.has('service') && !urlParams.has('planner') && (control4Request || urlParams.get('source') === 'blog-guide')) {
+                const suggestion = control4Request ? 'Control4 / Smart Home' : guideServices.get(urlParams.get('guide'));
                 const select = document.getElementById('booking-service');
                 if (suggestion && select && !select.value) select.value = suggestion;
             }

@@ -33,6 +33,50 @@ test('the five Control4 guides still lead to booking with an editable service su
   }
 });
 
+test('Control4 project requests keep their guide, original source and editable service', () => {
+  for (const slug of [
+    'control4-halo-button-remote-review',
+    'control4-remote-review',
+    'control4-x4-homeowner-guide',
+    'control4-neeo-remote-review',
+    'control4-chime-video-doorbell-planning-guide',
+    'control4-climate-control-system-guide',
+    'control4-intercom-anywhere-planning-guide',
+    'control4-water-leak-detection-shutoff-guide',
+    'control4-irrigation-landscape-automation-guide',
+    'control4-heated-driveway-snow-melt-guide',
+    'control4-generator-backup-power-planning-guide',
+    'control4-indoor-air-quality-humidity-ventilation-guide',
+    'control4-essential-lighting-controls-guide',
+  ]) {
+    const legacy = ['control4-remote-review', 'control4-neeo-remote-review'].includes(slug);
+    const query = '?source=' + (legacy ? slug : 'blog-guide') + '&guide=' + slug;
+    const article = read('blogs/' + slug + '/index.html').replaceAll('&amp;', '&');
+    assert.ok(article.includes('href="/contact/' + query + '#booking"'), slug);
+    assert.equal(selection(query), 'Control4 / Smart Home', slug);
+    assert.equal(selection('?source=blog-guide&guide=' + slug), 'Control4 / Smart Home');
+    assert.equal(selection(query, 'WiFi & Networking'), 'WiFi & Networking');
+    assert.equal(selection(query + '&service=WiFi%20%26%20Networking'), 'WiFi & Networking');
+    assert.equal(selection(query + '&planner=existing'), '');
+    assert.equal(selection(query + '&guide=other'), '');
+    assert.equal(selection(query + '&source=other'), '');
+  }
+});
+
+test('comparisons, mixed trades and mismatched remote links never guess a platform', () => {
+  for (const slug of [
+    'control4-vs-urc-comparison',
+    'control4-lighting-system-comparison',
+    'motorized-shades-blinds-drapery-control4-guide',
+    'control4-security-system-planning-guide',
+    'lutron-homeworks-radiora3-control4-lighting-comparison',
+  ]) {
+    assert.ok(read('blogs/' + slug + '/index.html').includes('href="/contact/"'), slug);
+    assert.equal(selection('?source=blog-guide&guide=' + slug), '');
+  }
+  assert.equal(selection('?source=control4-remote-review&guide=control4-neeo-remote-review'), '');
+});
+
 test('product guide suggestions match actual choices and are always editable', () => {
   for (const [slug, category] of [
     ['control4-chime-pro-video-doorbell-guide', 'Control4 / Smart Home'],

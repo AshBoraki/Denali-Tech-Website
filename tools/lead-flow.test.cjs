@@ -266,6 +266,11 @@ function namedFunction(relative, name) {
   return html.slice(start, end);
 }
 
+function inquirySender(relative = 'contact/index.html') {
+  const handoff = relative === 'contact/index.html' ? namedFunction(relative, 'control4GuideHandoff') : '';
+  return handoff + '\n' + namedFunction(relative, 'sendValidatedInquiry');
+}
+
 function contactSubmitHandler() {
   const html = fs.readFileSync(path.join(root, 'contact/index.html'), 'utf8');
   const marker = "bookingForm.addEventListener('submit', ";
@@ -396,7 +401,7 @@ for (const helperPresent of [true, false]) {
         return env.window.setTimeout(fn, delay);
       }
     });
-    vm.runInContext(namedFunction('contact/index.html', 'sendValidatedInquiry'), env.context);
+    vm.runInContext(inquirySender(), env.context);
     const handler = vm.runInContext('(' + contactSubmitHandler() + ')', env.context);
     const first = handler({ preventDefault() {} });
     const second = handler({ preventDefault() {} });
@@ -502,7 +507,7 @@ for (const failure of ['provider', 'network']) {
       recordSubmission() { recorded += 1; limiter.record(); },
       formAnalytics: { trackSubmission: result => results.push(result) }
     });
-    vm.runInContext(namedFunction('contact/index.html', 'sendValidatedInquiry'), env.context);
+    vm.runInContext(inquirySender(), env.context);
     vm.runInContext(namedFunction('contact/index.html', 'resetInquiryVerification'), env.context);
     vm.runInContext(namedFunction('contact/index.html', 'showSubmissionError'), env.context);
     const handler = vm.runInContext('(' + contactSubmitHandler() + ')', env.context);
@@ -728,7 +733,7 @@ for (const relative of ['contact/index.html', 'landing/network-consultation/inde
         fetch: env.window.fetch, FormData: env.window.FormData, AbortController,
         clearTimeout: env.window.clearTimeout
       });
-      vm.runInContext(namedFunction(relative, 'sendValidatedInquiry'), env.context);
+      vm.runInContext(inquirySender(relative), env.context);
       const result = await env.context.sendValidatedInquiry(env.form({ email: 'customer@example.test' }));
       assert.equal(result.success, accepted);
       assert.equal(env.requests.length, 1);
@@ -744,7 +749,7 @@ test('contact fallback keeps the takeover request and a fresh ID per attempt wit
   const env = environment({ denied: true, url: 'https://denalitechs.com/contact/?source=takeover&utm_source=unused#booking' });
   delete env.window.denaliLeads;
   Object.assign(env.context, { fetch: env.window.fetch, FormData: env.window.FormData, AbortController, clearTimeout: env.window.clearTimeout });
-  vm.runInContext(namedFunction('contact/index.html', 'sendValidatedInquiry'), env.context);
+  vm.runInContext(inquirySender(), env.context);
   const fields = {
     service_type: 'Existing System Help / Not Sure',
     project_details: 'Changed internet providers. Phone app stopped working. Wall controls still work.'
@@ -770,13 +775,45 @@ test('contact fallback ignores ambiguous or unapproved sources and works without
   delete env.window.denaliLeads;
   delete env.window.crypto;
   Object.assign(env.context, { fetch: env.window.fetch, FormData: env.window.FormData, AbortController, clearTimeout: env.window.clearTimeout });
-  vm.runInContext(namedFunction('contact/index.html', 'sendValidatedInquiry'), env.context);
-  for (const query of ['', 'source=Example+Tester', 'source=person%40example.test', 'source=https%3A%2F%2Fexample.test', 'source=takeover&source=other']) {
+  vm.runInContext(inquirySender(), env.context);
+  for (const query of [
+    '', 'source=Example+Tester', 'source=person%40example.test', 'source=https%3A%2F%2Fexample.test', 'source=takeover&source=other',
+    'source=blog-guide&guide=control4-vs-urc-comparison', 'source=blog-guide&guide=unknown',
+    'source=blog-guide&guide=person%40example.test', 'source=blog-guide&guide=control4-remote-review&guide=other',
+    'source=blog-guide&guide=control4-remote-review&source=other', 'source=control4-remote-review&guide=control4-neeo-remote-review',
+    'source=blog-guide&guide=control4-halo-button-remote-review&planner=existing'
+  ]) {
     env.window.location.search = query;
-    await env.context.sendValidatedInquiry(env.form({ source: 'takeover' }));
+    await env.context.sendValidatedInquiry(env.form({ source: 'takeover', guide: 'stale' }));
     const body = env.requests.at(-1).request.body;
     assert.equal(body.get('source'), null);
+    assert.equal(body.get('guide'), null);
     assert.match(body.get('submission_id'), /^lead-[a-z0-9]+-[a-z0-9]+$/);
+  }
+});
+
+test('Control4 article links keep the immediate source and guide on the primary and fallback paths', async () => {
+  for (const slug of ['control4-halo-button-remote-review', 'control4-climate-control-system-guide',
+    'control4-x4-homeowner-guide', 'control4-neeo-remote-review', 'control4-remote-review']) {
+    const html = fs.readFileSync(path.join(root, 'blogs', slug, 'index.html'), 'utf8');
+    const href = html.match(/href="(\/contact\/[^"]*)"/)[1].replaceAll('&amp;', '&');
+    const expected = ['control4-remote-review', 'control4-neeo-remote-review'].includes(slug) ? slug : 'blog-guide';
+    for (const fallback of [false, true]) {
+      const env = environment({ url: 'https://denalitechs.com' + href, denied: true });
+      if (fallback) delete env.window.denaliLeads;
+      Object.assign(env.context, { fetch: env.window.fetch, FormData: env.window.FormData, AbortController,
+        clearTimeout: env.window.clearTimeout, leadDetails: details });
+      vm.runInContext(inquirySender(), env.context);
+      const form = env.form({ service_type: 'WiFi & Networking', source: 'stale', guide: 'stale' });
+      await env.context.sendValidatedInquiry(form);
+      assert.equal(env.requests.length, 1);
+      const body = env.requests[0].request.body;
+      assert.equal(body.get('source'), expected);
+      assert.equal(body.get('guide'), slug);
+      assert.equal(body.get('service_type'), 'WiFi & Networking', 'honor a manual edit');
+      assert.ok(body.get('submission_id'));
+      if (fallback) assert.deepEqual([env.window.dataLayer, env.window.uetq, env.meta, env.clarity], [[], [], [], []]);
+    }
   }
 });
 
