@@ -2749,6 +2749,17 @@
                             </div>
                         </div>
                         <div class="form-group full-width">
+                            <label for="booking-visit">Request a home visit (optional)</label>
+                            <select id="booking-visit" name="visit_request" aria-describedby="visit-hint">
+                                <option value="">No visit requested</option>
+                                <option value="Morning visit requested">Morning visit</option>
+                                <option value="Afternoon visit requested">Afternoon visit</option>
+                                <option value="Visit requested, flexible timing">Any time works</option>
+                            </select>
+                            <small class="field-hint" id="visit-hint">Add preferred days in Project details. We’ll confirm timing and any fees with you before booking.</small>
+                        </div>
+
+                        <div class="form-group full-width">
                             <label for="booking-details">Project details *</label>
                             <textarea id="booking-details" name="project_details" placeholder="Tell us what is not working or what you want to add." required rows="4" aria-required="true" aria-describedby="details-error details-hint"></textarea>
                             <span class="field-error" id="details-error" aria-live="polite" aria-hidden="true"></span>
