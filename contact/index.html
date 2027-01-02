@@ -1633,6 +1633,11 @@
             min-height: 50px;
         }
 
+        /* The fading button must stop intercepting taps as soon as it leaves. */
+        .back-to-top:not(.visible) {
+            pointer-events: none;
+        }
+
         .back-to-top.visible {
             opacity: 1;
             visibility: visible;
@@ -2651,7 +2656,7 @@
     <section class="hero">
         <div class="hero-background"></div>
         <div class="hero-content">
-            <h1 id="booking-title">Tell Us About Your Project.</h1>
+            <h1 id="booking-title" tabindex="-1">Tell Us About Your Project.</h1>
             <p>Share what you want to change and where the home is. We will reply with the right next step.</p>
         </div>
     </section>
@@ -3213,19 +3218,31 @@
             // Back to Top Button
             const backToTop = document.getElementById('backToTop');
             if (backToTop) {
-                window.addEventListener('scroll', () => {
-                    if (window.scrollY > 300) {
-                        backToTop.classList.add('visible');
-                    } else {
-                        backToTop.classList.remove('visible');
+                const card = document.querySelector('.booking-form-container');
+                const title = document.getElementById('booking-title');
+                function updateBackToTop() {
+                    // Measure the fixed slot, not the button's animated translateY.
+                    const rect = card.getBoundingClientRect();
+                    const coversForm = rect.right + 8 > backToTop.offsetLeft &&
+                        rect.bottom + 8 > backToTop.offsetTop &&
+                        rect.top < backToTop.offsetTop + backToTop.offsetHeight + 8;
+                    const show = window.scrollY > 300 && !coversForm;
+                    if (!show && document.activeElement === backToTop) {
+                        const target = coversForm ? document.getElementById('booking') : title;
+                        target.focus({ preventScroll: true });
                     }
-                });
+                    backToTop.classList.toggle('visible', show);
+                }
+                window.addEventListener('scroll', updateBackToTop, { passive: true });
+                window.addEventListener('resize', updateBackToTop);
+                window.addEventListener('pageshow', updateBackToTop);
+                if ('ResizeObserver' in window) new ResizeObserver(updateBackToTop).observe(card);
+                updateBackToTop();
 
                 backToTop.addEventListener('click', () => {
-                    window.scrollTo({
-                        top: 0,
-                        behavior: 'smooth'
-                    });
+                    title.focus({ preventScroll: true });
+                    // Let the page's scroll-behavior honor reduced motion.
+                    window.scrollTo({ top: 0, behavior: 'auto' });
                 });
             }
 
