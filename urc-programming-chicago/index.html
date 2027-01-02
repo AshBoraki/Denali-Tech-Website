@@ -312,6 +312,27 @@
     </section>
   </main>
 
+  <script>
+    // Carry the public article name through the URC buttons without relying on browser storage.
+    document.addEventListener('DOMContentLoaded', function keepUrcGuide() {
+      const params = new URLSearchParams(window.location.search);
+      const sources = params.getAll('source');
+      const guides = params.getAll('guide');
+      if (params.has('planner') || sources.length !== 1 || sources[0] !== 'blog-guide' || guides.length !== 1) return;
+      const guide = guides[0];
+      if (guide !== 'urc-remote-programming-guide' && guide !== 'urc-mx-990-review') return;
+
+      for (const link of document.querySelectorAll('a[href^="/contact/?"]')) {
+        const target = new URL(link.href);
+        const source = target.searchParams.get('source');
+        if (source !== 'urc-programming-chicago' && source !== 'site-navigation') continue;
+        if (target.searchParams.get('service') !== 'URC Remote / Programming' || target.hash !== '#booking') continue;
+        target.searchParams.set('guide', guide);
+        link.href = target.href;
+      }
+    });
+  </script>
+
   <footer class="footer"><div class="footer-inner"><span>Denali Tech Inc. Professional URC installation, programming, upgrades, and support for Chicago-area homes.</span><span><a href="mailto:services@denalitechs.com">services@denalitechs.com</a> · <a href="tel:+13124397500">(312) 439-7500</a></span></div></footer>
 </body>
 </html>

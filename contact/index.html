@@ -3259,6 +3259,17 @@
                     const params = new URLSearchParams(window.location.search);
                     const sources = params.getAll('source');
                     if (sources.length === 1 && sources[0] === 'takeover') body.set('source', 'takeover');
+                    // Check the original route, not the service the customer may have changed.
+                    const services = params.getAll('service');
+                    if (!params.has('planner') && sources.length === 1 && services.length === 1 && services[0] === 'URC Remote / Programming') {
+                        const guides = params.getAll('guide');
+                        const fromGuide = guides.length === 1 && ['urc-remote-programming-guide', 'urc-mx-990-review'].includes(guides[0]);
+                        if (sources[0] === 'urc-programming-chicago' && !guides.length) body.set('source', sources[0]);
+                        if (fromGuide && (sources[0] === 'urc-programming-chicago' || sources[0] === 'site-navigation')) {
+                            body.set('source', sources[0]);
+                            body.set('guide', guides[0]);
+                        }
+                    }
                     const handoff = control4GuideHandoff(params);
                     if (handoff) {
                         body.set('source', handoff.source);

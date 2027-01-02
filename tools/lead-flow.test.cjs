@@ -781,7 +781,14 @@ test('contact fallback ignores ambiguous or unapproved sources and works without
     'source=blog-guide&guide=control4-vs-urc-comparison', 'source=blog-guide&guide=unknown',
     'source=blog-guide&guide=person%40example.test', 'source=blog-guide&guide=control4-remote-review&guide=other',
     'source=blog-guide&guide=control4-remote-review&source=other', 'source=control4-remote-review&guide=control4-neeo-remote-review',
-    'source=blog-guide&guide=control4-halo-button-remote-review&planner=existing'
+    'source=blog-guide&guide=control4-halo-button-remote-review&planner=existing',
+    'source=urc-programming-chicago&service=URC+Remote+%2F+Programming&guide=other',
+    'source=urc-programming-chicago&service=URC+Remote+%2F+Programming&guide=urc-mx-990-review&guide=other',
+    'source=urc-programming-chicago&service=URC+Remote+%2F+Programming&guide=urc-mx-990-review&source=other',
+    'source=urc-programming-chicago&service=URC+Remote+%2F+Programming&guide=urc-mx-990-review&planner=existing',
+    'source=urc-programming-chicago&service=URC+Remote+%2F+Programming&guide=urc-mx-990-review&service=other',
+    'source=site-navigation&service=other&guide=urc-mx-990-review',
+    'source=other&service=URC+Remote+%2F+Programming&guide=urc-remote-programming-guide'
   ]) {
     env.window.location.search = query;
     await env.context.sendValidatedInquiry(env.form({ source: 'takeover', guide: 'stale' }));
@@ -814,6 +821,53 @@ test('Control4 article links keep the immediate source and guide on the primary 
       assert.ok(body.get('submission_id'));
       if (fallback) assert.deepEqual([env.window.dataLayer, env.window.uetq, env.meta, env.clarity], [[], [], [], []]);
     }
+  }
+});
+
+test('URC service requests carry only the current approved guide to the editable form', async () => {
+  const service = 'URC Remote / Programming';
+  const base = 'https://denalitechs.com';
+  const page = 'urc-programming-chicago/index.html';
+  const script = namedFunction(page, 'keepUrcGuide');
+  const requests = [...fs.readFileSync(path.join(root, page), 'utf8')
+    .matchAll(/href="([^"]+)">Request Service<\/a>/g)].map(m => m[1].replaceAll('&amp;', '&'));
+  assert.equal(requests.length, 3);
+  const plan = '/contact/?source=site-navigation&service=' + encodeURIComponent(service) + '#booking';
+  const routes = [...requests, plan, '/contact/', plan.replace('URC', 'other')];
+  function follow(search) {
+    const links = routes.map(href => ({ href: new URL(href, base).href }));
+    vm.runInNewContext(script + '\nkeepUrcGuide()', {
+      URL, URLSearchParams, window: {location: {search}}, document: {querySelectorAll: () => links}
+    });
+    return links.map(a => new URL(a.href, base));
+  }
+  for (const slug of ['urc-remote-programming-guide', 'urc-mx-990-review']) {
+    const html = fs.readFileSync(path.join(root, 'blogs', slug, 'index.html'), 'utf8');
+    const article = new URL(html.match(/href="(\/urc-programming-chicago\/\?[^"]+)"/)[1].replaceAll('&amp;', '&'), base);
+    const urls = follow(article.search + '&utm_source=unused&note=ignore');
+    for (const [i, url] of urls.entries()) {
+      const expected = new URL(routes[i], base);
+      if (i < 4) expected.searchParams.set('guide', slug);
+      assert.equal(url.href, expected.href);
+    }
+    for (const url of [urls[0], urls[3]]) {
+      const env = environment({ url: url.href, denied: true });
+      delete env.window.denaliLeads;
+      Object.assign(env.context, { fetch: env.window.fetch, FormData: env.window.FormData, AbortController, clearTimeout: env.window.clearTimeout });
+      vm.runInContext(inquirySender(), env.context);
+      await env.context.sendValidatedInquiry(env.form({service_type: 'WiFi & Networking', guide: 'stale'}));
+      const body = env.requests[0].request.body;
+      assert.equal(body.get('service_type'), 'WiFi & Networking');
+      assert.equal(body.get('source'), url.searchParams.get('source'));
+      assert.equal(body.get('guide'), slug);
+      assert.ok(body.get('submission_id'));
+      assert.deepEqual([env.window.dataLayer, env.window.uetq, env.meta, env.clarity], [[], [], [], []]);
+    }
+  }
+  const query = '?source=blog-guide&guide=urc-mx-990-review';
+  for (const search of ['', '?source=blog-guide&guide=unknown', '?source=other&guide=urc-mx-990-review',
+    query + '&guide=other', query + '&source=other', query + '&planner=existing']) {
+    assert.deepEqual(follow(search).map(u => u.href), routes.map(href => new URL(href, base).href));
   }
 });
 
