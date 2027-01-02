@@ -799,6 +799,56 @@ test('contact fallback ignores ambiguous or unapproved sources and works without
   }
 });
 
+test('Sonos referrals survive a blocked helper without overwriting service or visit preferences', async () => {
+  const service = 'Sonos / Whole-Home Audio';
+  const query = '&service=' + encodeURIComponent(service);
+  const installer = 'sonos-installer-chicago';
+  const routes = [['/contact/?source=site-navigation' + query + '#booking', 'site-navigation', null]];
+  for (const slug of [installer, 'whole-home-audio-sonos-vs-traditional',
+    'triad-sa1-streaming-amplifier-guide', 'episode-surroundscape-landscape-speaker-guide']) {
+    const page = slug === installer ? slug : 'blogs/' + slug;
+    const html = fs.readFileSync(path.join(root, page, 'index.html'), 'utf8');
+    const links = [...html.matchAll(/href="(\/contact\/[^"]+)"/g)]
+      .map(m => m[1].replaceAll('&amp;', '&')).filter(href => href.includes(query));
+    assert.ok(links.length, page);
+    for (const href of new Set(links)) {
+      routes.push([href, slug === installer ? installer : 'blog-guide', slug === installer ? null : slug]);
+    }
+  }
+
+  async function check(href, fallback, source, guide, selected, visit) {
+    const env = environment({ url: 'https://denalitechs.com' + href, denied: true });
+    if (fallback) delete env.window.denaliLeads;
+    Object.assign(env.context, { fetch: env.window.fetch, FormData: env.window.FormData, AbortController,
+      clearTimeout: env.window.clearTimeout, leadDetails: details });
+    vm.runInContext(inquirySender(), env.context);
+    const form = env.form({ service_type: selected, visit_request: visit, source: 'stale', guide: 'stale' });
+    await env.context.sendValidatedInquiry(form);
+    assert.equal(env.requests.length, 1);
+    const body = env.requests[0].request.body;
+    assert.equal(body.get('source'), source, href);
+    assert.equal(body.get('guide'), guide, href);
+    assert.equal(body.get('service_type'), selected);
+    assert.equal(body.get('visit_request'), visit);
+    assert.ok(body.get('submission_id'));
+    if (fallback) assert.deepEqual([env.window.dataLayer, env.window.uetq, env.meta, env.clarity], [[], [], [], []]);
+  }
+
+  for (const [href, source, guide] of routes) {
+    for (const fallback of [false, true]) {
+      await check(href, fallback, source, guide, service, '');
+      await check(href, fallback, source, guide, 'WiFi & Networking', 'Morning visit requested');
+    }
+  }
+  for (const params of ['source=unknown' + query, 'source=' + installer + '&service=other',
+    'source=' + installer + query + '&source=site-navigation', 'source=' + installer + query + query,
+    'source=' + installer + query + '&planner=1', 'source=' + installer + query + '&guide=unknown',
+    'source=blog-guide' + query + '&guide=unknown',
+    'source=blog-guide' + query + '&guide=whole-home-audio-sonos-vs-traditional&guide=other']) {
+    await check('/contact/?' + params, true, null, null, service, 'Afternoon visit requested');
+  }
+});
+
 test('Control4 article links keep the immediate source and guide on the primary and fallback paths', async () => {
   for (const slug of ['control4-halo-button-remote-review', 'control4-climate-control-system-guide',
     'control4-x4-homeowner-guide', 'control4-neeo-remote-review', 'control4-remote-review']) {
